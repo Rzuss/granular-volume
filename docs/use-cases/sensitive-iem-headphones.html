@@ -29,7 +29,7 @@
   "author": {"@type": "Person", "name": "Rotem Zussman"},
   "publisher": {"@type": "Organization", "@id": "https://granularvolume.com/#org", "name": "Granular Volume", "url": "https://granularvolume.com/"},
   "datePublished": "2026-07-14",
-  "dateModified": "2026-10-23",
+  "dateModified": "2026-11-30",
   "mainEntityOfPage": "https://granularvolume.com/use-cases/sensitive-iem-headphones.html"
 }
 </script>
@@ -40,18 +40,67 @@
   "mainEntity": [
     {
       "@type": "Question",
+      "name": "Why are IEMs so loud, even at the lowest volume?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Most in-ear monitors are built to be very efficient: high sensitivity and often low impedance, so they turn a tiny amount of power into a lot of sound, right inside the ear canal. A phone's headphone output is set up for ordinary earbuds and headphones, so even its first step above mute can push a sensitive IEM louder than you want. Nothing is wrong with the IEMs; the phone's lowest step was simply not chosen with them in mind."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What makes an IEM \"sensitive\"?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Two numbers on the spec sheet. Sensitivity says how loud the IEM plays for a given input, in dB per mW or dB per V. Impedance, in ohms, says how much it resists the signal. High sensitivity together with low impedance is the combination that gets loud on very little power. As a rough guide, IEMs rated above about 110 dB/mW with an impedance under about 20 ohms are the ones most likely to be too loud at a phone's lowest step."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "My IEMs are too loud on an iPhone. Does this help?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Quiet Dial is an Android app and does not run on iPhone. On an iPhone the practical route is hardware: an inline impedance adapter or attenuator between the phone and the IEMs lowers the level the IEMs receive. The iPhone's headphone safety settings limit how loud audio can get, which is a different problem from a lowest step that is already too loud."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will an impedance adapter or inline attenuator fix IEMs that are too loud?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Often, yes. It lowers the level in hardware, after the amplifier, so it also lowers any background hiss. The trade-offs: it is one more piece on the cable, it does nothing for Bluetooth, and with some multi-driver IEMs a high-impedance adapter can shift the tonal balance. On Android, Quiet Dial is the software route: six quieter steps of 5 dB below the phone's minimum, down to 30 dB lower, with nothing added to the cable."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much quieter can my IEMs get on Android?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Up to 30 dB below the phone's lowest step, in six steps of 5 dB each. At -30 dB the signal is about 3% of its original amplitude, which makes a sensitive IEM sound much quieter. Because each step is 5 dB, you can stop at the first one that sounds right instead of jumping straight to the bottom."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "Does this work with wired IEMs, a 3.5mm jack or a USB-C DAC?",
-      "acceptedAnswer": {"@type": "Answer", "text": "The phone's speaker and Bluetooth headphones work on the phones we have tested. A 3.5 mm headphone jack normally uses the same main output, so it should work too, though we have not measured it separately. USB audio, such as USB-C adapters and DACs, has not been verified: USB output can run on a separate path, and the one USB route we tested, a car connected over USB, was not reached. Whatever you use, check it on yours during the seven free days."}
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The phone's speaker and Bluetooth headphones work on the phones we have tested. A 3.5 mm headphone jack normally uses the same main output, so it should work too, though we have not measured it separately. USB audio, such as USB-C adapters and DACs, has not been verified: USB output can run on a separate path, and the one USB route we tested, a car connected over USB, was not reached. Whatever you use, check it on yours during the seven free days."
+      }
     },
     {
       "@type": "Question",
       "name": "Does it work with Bluetooth IEMs and TWS earbuds?",
-      "acceptedAnswer": {"@type": "Answer", "text": "In most cases, yes: the reduction is applied to Android's output before the signal is sent to the earbuds. On a small number of phone and headphone combinations the quiet steps have no effect over Bluetooth, so check your own pair during the seven free days."}
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In most cases, yes: the reduction is applied to Android's output before the signal is sent to the earbuds. On a small number of phone and headphone combinations the quiet steps have no effect over Bluetooth, so check your own pair during the seven free days."
+      }
     },
     {
       "@type": "Question",
       "name": "Does going that low introduce distortion or hiss at very low levels?",
-      "acceptedAnswer": {"@type": "Answer", "text": "It does not add hiss of its own. It's a clean gain-reduction stage rather than a compressor or limiter, so it doesn't reshape the signal. One thing it cannot do, and this matters if hiss is your actual problem: the reduction happens in software, before the signal reaches your DAC and amplifier, so it cannot lower a hiss those stages are producing. Turning the music down that way leaves that background noise where it was, which makes it relatively easier to hear. If the noise floor is what bothers you rather than the loudness, a passive inline volume control on the cable is what addresses that, because it works after the amplifier. This app is for the case where the sound is simply too loud at its lowest step."}
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It does not add hiss of its own. It's a clean gain-reduction stage rather than a compressor or limiter, so it doesn't reshape the signal. One thing it cannot do, and this matters if hiss is your actual problem: the reduction happens in software, before the signal reaches your DAC and amplifier, so it cannot lower a hiss those stages are producing. Turning the music down that way leaves that background noise where it was, which makes it relatively easier to hear. If the noise floor is what bothers you rather than the loudness, a passive inline volume control on the cable is what addresses that, because it works after the amplifier. This app is for the case where the sound is simply too loud at its lowest step."
+      }
     }
   ]
 }
@@ -190,7 +239,7 @@
     <div class="icon"><img width="160" height="160" src="../img/icon-160.webp" alt="Quiet Dial icon"></div>
     <h1>IEMs too loud at the lowest volume? A quieter floor for sensitive ears</h1>
     <p class="dek">A phone's minimum volume step is set for average headphones. In-ear monitors and bone conduction headphones aren't average, and that gap is exactly why the lowest setting still feels too loud.</p>
-    <p class="meta">Updated October 23, 2026 · 4 min read</p>
+    <p class="meta">Updated November 30, 2026 · 6 min read</p>
   </header>
 <main id="main" tabindex="-1">
 
@@ -232,6 +281,17 @@
 
     <h2 id="faq">FAQ</h2>
     <dl class="faq">
+      <dt>Why are IEMs so loud, even at the lowest volume?</dt>
+      <dd>Most in-ear monitors are built to be very efficient: high sensitivity and often low impedance, so they turn a tiny amount of power into a lot of sound, right inside the ear canal. A phone's headphone output is set up for ordinary earbuds and headphones, so even its first step above mute can push a sensitive IEM louder than you want. Nothing is wrong with the IEMs; the phone's lowest step was simply not chosen with them in mind.</dd>
+      <dt>What makes an IEM "sensitive"?</dt>
+      <dd>Two numbers on the spec sheet. Sensitivity says how loud the IEM plays for a given input, in dB per mW or dB per V. Impedance, in ohms, says how much it resists the signal. High sensitivity together with low impedance is the combination that gets loud on very little power. As a rough guide, IEMs rated above about 110 dB/mW with an impedance under about 20 ohms are the ones most likely to be too loud at a phone's lowest step.</dd>
+      <dt>My IEMs are too loud on an iPhone. Does this help?</dt>
+      <dd>No. Quiet Dial is an Android app and does not run on iPhone. On an iPhone the practical route is hardware: an inline impedance adapter or attenuator between the phone and the IEMs lowers the level the IEMs receive. The iPhone's headphone safety settings limit how loud audio can get, which is a different problem from a lowest step that is already too loud.</dd>
+      <dt>Will an impedance adapter or inline attenuator fix IEMs that are too loud?</dt>
+      <dd>Often, yes. It lowers the level in hardware, after the amplifier, so it also lowers any background hiss. The trade-offs: it is one more piece on the cable, it does nothing for Bluetooth, and with some multi-driver IEMs a high-impedance adapter can shift the tonal balance. On Android, Quiet Dial is the software route: six quieter steps of 5 dB below the phone's minimum, down to 30 dB lower, with nothing added to the cable.</dd>
+      <dt>How much quieter can my IEMs get on Android?</dt>
+      <dd>Up to 30 dB below the phone's lowest step, in six steps of 5 dB each. At -30 dB the signal is about 3% of its original amplitude, which makes a sensitive IEM sound much quieter. Because each step is 5 dB, you can stop at the first one that sounds right instead of jumping straight to the bottom.</dd>
+
       <dt>Does this work with wired IEMs, a 3.5mm jack or a USB-C DAC?</dt>
       <dd>The phone's speaker and Bluetooth headphones work on the phones we have tested. A 3.5 mm headphone jack normally uses the same main output, so it should work too, though we have not measured it separately. USB audio, such as USB-C adapters and DACs, has not been verified: USB output can run on a separate path, and the one USB route we tested, a car connected over USB, was not reached. Whatever you use, check it on yours during the seven free days.</dd>
 
