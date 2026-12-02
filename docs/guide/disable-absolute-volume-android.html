@@ -37,7 +37,7 @@
     "url": "https://granularvolume.com/"
   },
   "datePublished": "2026-10-23",
-  "dateModified": "2026-11-02",
+  "dateModified": "2026-12-02",
   "mainEntityOfPage": "https://granularvolume.com/guide/disable-absolute-volume-android.html"
 }
 </script>
@@ -48,10 +48,10 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Disable absolute volume is missing on Android 17. Was it removed?",
+      "name": "Disable absolute volume is missing on Android 17. Is it coming back?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "On Pixel, owners report that it was. Since the September 2026 Android 17 update, Pixel owners report the switch gone from Developer options, in Google's issue tracker (issue 536132206). On other phones, search Settings for \"absolute\": Android 17's published Settings code places it on a new Bluetooth page inside Developer options. If yours has none, try a different Bluetooth codec in Developer options, and for the lowest step use a dial that lowers the sound on the phone."
+        "text": "On Pixel it went missing after the September 2026 Android 17 update, and Google says it is coming back: it is restored in Android 17 QPR3 Beta 4 (Settings, System, Developer options, Bluetooth) and should reach everyone with the stable Android 17 QPR3 release. On other phones, search Settings for \"absolute\": Android 17's published Settings code places it on a new Bluetooth page inside Developer options. If yours has none yet, try a different Bluetooth codec in Developer options, and for the lowest step use a dial that lowers the sound on the phone."
       }
     },
     {
@@ -286,7 +286,7 @@
     <div class="icon"><img width="160" height="160" src="../img/icon-160.webp" alt="Quiet Dial icon"></div>
     <h1>How to disable absolute Bluetooth volume on Android</h1>
     <p class="dek">The exact path on Pixel, Samsung, Xiaomi and OnePlus, including what changed in Android 17, what the switch really changes for Bluetooth earbuds and headphones, the one thing that quietly turns it back on, and what to do when the lowest step is still too loud.</p>
-    <p class="meta">Updated November 2, 2026 · 7 min read</p>
+    <p class="meta">Updated December 2, 2026 · 7 min read</p>
   </header>
 <main id="main" tabindex="-1">
 
@@ -337,7 +337,7 @@
     <p>Brand guides cover the whole too-loud problem, not only this switch: <a href="samsung-galaxy-volume-too-loud-minimum.html">Samsung Galaxy</a>, <a href="xiaomi-redmi-poco-volume-too-loud-lowest.html">Xiaomi, Redmi and POCO</a>, and <a href="oneplus-volume-too-loud-lowest.html">OnePlus</a>.</p>
 
     <h3>2. Switch on Disable absolute volume</h3>
-    <p>Open Developer options and look for <strong>Disable absolute volume</strong>. Up to Android 16, on Pixel and phones close to stock Android, it is in the <strong>Networking</strong> section, among the Bluetooth entries. <strong>Android 17 changed this.</strong> Its published Settings code puts the switch on a new <strong>Bluetooth</strong> page inside Developer options, next to the Bluetooth codec settings, and <a href="#android17">Pixel owners on the September 2026 update report it gone</a>. On a phone that still has it, typing <strong>absolute</strong> into the Settings search usually finds it.</p>
+    <p>Open Developer options and look for <strong>Disable absolute volume</strong>. Up to Android 16, on Pixel and phones close to stock Android, it is in the <strong>Networking</strong> section, among the Bluetooth entries. <strong>Android 17 changed this.</strong> Its published Settings code puts the switch on a new <strong>Bluetooth</strong> page inside Developer options, next to the Bluetooth codec settings, and on Pixel <a href="#android17">it went missing after the September 2026 update and is coming back</a>. On a phone that still has it, typing <strong>absolute</strong> into the Settings search usually finds it.</p>
     <p>Mind the wording: the switch is named after what it turns off. Switch <em>on</em> means absolute volume is <em>off</em>.</p>
 
     <h3>3. Reconnect the headset</h3>
@@ -347,7 +347,7 @@
     <p>This is the step most guides skip. In Android's Settings code, switching Developer options off also resets Disable absolute volume to off. If you tidy up afterwards by turning Developer options off, you undo the change.</p>
 
     <h3 id="android17">Missing on Android 17?</h3>
-    <p><strong>On Pixel, it may be gone.</strong> Since the September 2026 Android 17 update, Pixel owners report that the switch is no longer in Developer options, including on the Pixel 6a, 8 Pro, 9 and 9a. One Pixel 7 Pro owner reports it still there but doing nothing. The reports are in <a href="https://issuetracker.google.com/issues/536132206" rel="noopener">Google's issue tracker</a>, and as of November 2, 2026 Google has not said there why it is missing.</p>
+    <p><strong>On Pixel, it is coming back.</strong> After the September 2026 Android 17 update, Pixel owners reported the switch gone from Developer options, including on the Pixel 6a, 8 Pro, 9 and 9a, in <a href="https://issuetracker.google.com/issues/536132206" rel="noopener">Google's issue tracker</a>. On November 12, 2026, Google's Mishaal Rahman <a href="https://www.androidauthority.com/android-17-qpr3-beta-4-3734744/" rel="noopener">said</a> that it is restored in Android 17 QPR3 Beta 4, under <strong>Settings, System, Developer options, Bluetooth, Disable absolute volume</strong>, and that it should reach everyone with the stable Android 17 QPR3 release. Until that update reaches your Pixel, the switch may still be missing.</p>
     <p><strong>On other phones,</strong> look first. Android 17's published Settings code moves the switch off the main Developer options list to a new <strong>Bluetooth</strong> page inside Developer options, still named <strong>Disable absolute volume</strong>. Open Developer options, tap <strong>Bluetooth</strong> if your phone has that page, or search Settings for <strong>absolute</strong>. Leaving Developer options on still matters.</p>
     <p>If your phone has no such switch, two things are left: try a different Bluetooth audio codec in Developer options, and to get below the lowest step, lower the sound on the phone before it reaches the headset, which is what the dial further down this page does.</p>
 
@@ -391,8 +391,8 @@
     <dl class="faq">
       <dt>Where is the Disable absolute volume setting on Android?</dt>
       <dd>In Developer options. Turn those on by tapping Build number seven times (on Samsung under About phone, Software information; on Xiaomi tap OS version under About phone, Detailed info and specs), then open Developer options and switch on Disable absolute volume. On Pixel and most phones close to stock Android it sits in the Networking section up to Android 16. Android 17&#x27;s published code moves it to a new Bluetooth page inside Developer options, and Pixel owners on the September 2026 update report it gone. Typing &quot;absolute&quot; into the Settings search finds it on most phones that still have it.</dd>
-      <dt>Disable absolute volume is missing on Android 17. Was it removed?</dt>
-      <dd>On Pixel, owners report that it was. Since the September 2026 Android 17 update, Pixel owners report the switch gone from Developer options, in Google&#x27;s issue tracker (issue 536132206). On other phones, search Settings for &quot;absolute&quot;: Android 17&#x27;s published Settings code places it on a new Bluetooth page inside Developer options. If yours has none, try a different Bluetooth codec in Developer options, and for the lowest step use a dial that lowers the sound on the phone.</dd>
+      <dt>Disable absolute volume is missing on Android 17. Is it coming back?</dt>
+      <dd>On Pixel it went missing after the September 2026 Android 17 update, and Google says it is coming back: it is restored in Android 17 QPR3 Beta 4 (Settings, System, Developer options, Bluetooth) and should reach everyone with the stable Android 17 QPR3 release. On other phones, search Settings for &quot;absolute&quot;: Android 17&#x27;s published Settings code places it on a new Bluetooth page inside Developer options. If yours has none yet, try a different Bluetooth codec in Developer options, and for the lowest step use a dial that lowers the sound on the phone.</dd>
       <dt>Does disabling absolute volume make earbuds quieter?</dt>
       <dd>Sometimes, not always. It splits the phone&#x27;s volume from the headset&#x27;s own volume. On some headsets that gives quieter, finer low steps. On others the headset stays at its own full level and the result is louder, in which case lower the headset&#x27;s own volume with its buttons or companion app, or switch the setting back off. It never adds a level below the phone&#x27;s lowest step.</dd>
       <dt>Why did absolute volume turn itself back on?</dt>
