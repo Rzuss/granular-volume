@@ -49,7 +49,7 @@ Tablets are where this problem started: tablet speakers are made to fill a room,
 - [Finer volume control on Android](https://granularvolume.com/guide/android-finer-volume-control.html): smaller volume steps on Samsung, Bluetooth and other brands, and what to do when the lowest step is too loud
 - [How quiet is -30 dB?](https://granularvolume.com/guide/how-quiet-is-minus-30-db.html): each quiet step in amplitude, power and approximate loudness
 - [Bluetooth earbuds too loud at the lowest volume](https://granularvolume.com/guide/bluetooth-earbuds-volume-too-loud-lowest.html)
-- [How to disable absolute volume on Android](https://granularvolume.com/guide/disable-absolute-volume-android.html): paths on Pixel, Samsung, Xiaomi and OnePlus, and why it resets
+- [How to disable absolute volume on Android](https://granularvolume.com/guide/disable-absolute-volume-android.html): paths on Pixel, Samsung, Xiaomi and OnePlus, why it resets, and its return on Pixel with Android 17 QPR3 (Google, November 2026)
 - [USB-C or wired earphones too loud at the lowest volume](https://granularvolume.com/guide/usb-c-wired-earphones-too-loud-lowest.html)
 - [Samsung Galaxy volume too loud at the minimum](https://granularvolume.com/guide/samsung-galaxy-volume-too-loud-minimum.html)
 - [Samsung Sound Assistant and a volume that is too loud](https://granularvolume.com/guide/samsung-sound-assistant-volume-too-loud.html)
