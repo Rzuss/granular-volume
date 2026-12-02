@@ -184,7 +184,7 @@
    "name": "Which languages is the app in?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "English, German, Spanish, French, Indonesian, Polish and Portuguese (Brazil), every screen included, from version 1.7.6. The app follows the language set on the phone or tablet."
+    "text": "English, German, Spanish, French, Indonesian, Polish and Portuguese (Brazil), every screen included. The app follows the language set on the phone or tablet."
    }
   }
  ]
@@ -254,7 +254,7 @@
   <h2 id="stops">Why did the control stop by itself?</h2>
   <p>The usual cause is the device's battery manager closing apps that run for a long time. The setting has different names on different devices. Look in <strong>Settings, Apps, Quiet Dial, Battery</strong> and choose the option that does not restrict the app (often called Unrestricted, or Don't optimise). Some devices also have a list of apps that may run in the background, or apps that are never put to sleep: add Quiet Dial to it.</p>
   <p>After a restart of the device, the control comes back by itself only if it was on when the device shut down. A control you stopped stays stopped.</p>
-  <p>If the permission to display over other apps is switched off while the control runs, the control ends and a short message says: "Could not show the dial. Check that Quiet Dial may display over other apps." Open Quiet Dial and grant it again (from version 1.7.5; earlier versions could leave the notification on with no dial).</p>
+  <p>If the permission to display over other apps is switched off while the control runs, the control ends and a short message says: "Could not show the dial. Check that Quiet Dial may display over other apps." Open Quiet Dial and grant it again.</p>
 
   <h2 id="quiet">Why did the sound not get quieter?</h2>
   <p>A few kinds of sound cannot be reached by this app. This is how Android routes them, and no setting in the app changes it.</p>
@@ -262,7 +262,7 @@
     <li><strong>Regular phone calls.</strong> Android carries cellular voice on a separate path that runs no audio effects. During a regular call the quiet steps are dimmed. Calls made through apps such as WhatsApp are lowered on phones that play them through the media output, which varies by phone.</li>
     <li><strong>Keyboard clicks and touch sounds.</strong> Android plays these on a low-latency path that skips audio effects.</li>
     <li><strong>Some Bluetooth combinations.</strong> On a small number of phone and headphone combinations the quiet steps have no effect over Bluetooth, although they work on the speaker. The phone sends that headset's audio through a separate output on which the system does not apply the effect, and it does not tell the app, so the app cannot warn you. One thing to try: in that headset's Bluetooth settings on the phone, switch off the high-quality codec option (shown as "HD audio: aptX" on some phones), reconnect, and start the dial again. This brought the quiet steps back on the one setup where it was reported and tested, a Pixel 7 running LineageOS with aptX headphones.</li>
-    <li><strong>Another audio app.</strong> An equalizer or another volume app can take over the audio effect the quiet steps use, and while it holds that effect the steps may do nothing. From version 1.8.0 the app says so in its notification and in "Your access", and the level comes back when the other app lets go.</li>
+    <li><strong>Another audio app.</strong> An equalizer or another volume app can take over the audio effect the quiet steps use, and while it holds that effect the steps may do nothing. The app says so in its notification and in "Your access", and the level comes back when the other app lets go.</li>
     <li><strong>Some devices.</strong> A device maker can decline to let apps attach the audio effect the quiet steps use. When that happens the app says so in "Your access", and the normal range above the line still works.</li>
   </ul>
   <p>Try this first: play something, set the device's own volume to its lowest step that still makes sound, then tap a bar below the orange line.</p>
@@ -290,11 +290,11 @@
   <p>Do not have the app yet? <a href="https://play.google.com/store/apps/details?id=granularvolume.com&amp;referrer=utm_source%3Dsite%26utm_medium%3Dcta%26utm_campaign%3Dhelp" data-goatcounter-click="play-cta-help">Volume Control: Quiet Dial on Google Play</a>. Free to install, seven days of the complete app, then one payment, made once.</p>
 
   <h2 id="languages">Which languages is the app in?</h2>
-  <p>English, German, Spanish, French, Indonesian, Polish and Portuguese (Brazil), every screen included, from version 1.7.6. The app follows the language set on the phone or tablet.</p>
+  <p>English, German, Spanish, French, Indonesian, Polish and Portuguese (Brazil), every screen included. The app follows the language set on the phone or tablet.</p>
 
   <h2 id="contact">How do I contact you?</h2>
   <p>Write to <a href="mailto:support@granularvolume.com">support@granularvolume.com</a>. It helps to say the device model, the Android version, and what you were playing when it happened.</p>
-  <p>Inside the app, the info sheet (the i on the dial) carries a "Questions or a problem? Write to us" link for everyone from version 1.7.9; versions 1.7.6 to 1.7.8 show it only while there is something to buy. It opens your mail app with a draft addressed to us.</p>
+  <p>Inside the app, the info sheet (the i on the dial) carries a "Questions or a problem? Write to us" link. It opens your mail app with a draft addressed to us.</p>
 
 </main>
 </div>
