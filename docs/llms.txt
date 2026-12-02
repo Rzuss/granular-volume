@@ -38,7 +38,7 @@ Tablets are where this problem started: tablet speakers are made to fill a room,
 - [Galaxy Tab too loud at the lowest volume](https://granularvolume.com/guide/galaxy-tab-volume-too-loud-lowest.html): Sound Assistant, Media volume limit, video calls, and going below the floor
 - [Lenovo Tab too loud at the lowest volume](https://granularvolume.com/guide/lenovo-tab-volume-too-loud-lowest.html): Dolby Atmos, calling apps, wired earphones, and going below the floor
 - [A child's tablet too loud even on the lowest volume](https://granularvolume.com/guide/kids-tablet-volume-too-loud-lowest.html): limiting the top versus lowering the floor; not a parental lock
-- [A new Android tablet: loud enough, and quiet enough](https://granularvolume.com/guide/new-android-tablet-sound-setup.html): are tablet speakers loud enough without headphones, a first-day sound setup, and the lowest step at night
+- [A new Android tablet that is too loud even at the lowest volume](https://granularvolume.com/guide/new-android-tablet-sound-setup.html): why the first step is so loud, a first-day sound setup, and how to go below the tablet's minimum
 
 ## Guides
 
