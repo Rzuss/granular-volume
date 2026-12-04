@@ -58,7 +58,7 @@ Tablets are where this problem started: tablet speakers are made to fill a room,
 - [Alarm too loud at the lowest volume](https://granularvolume.com/guide/alarm-too-loud-lowest-volume-android.html)
 - [Call volume too loud on Android](https://granularvolume.com/guide/call-volume-too-loud-android.html)
 - [Pixel call volume too loud at the lowest setting](https://granularvolume.com/guide/pixel-call-volume-too-loud-lowest-setting.html)
-- [Volume buttons not working on Android](https://granularvolume.com/guide/volume-buttons-not-working-android.html)
+- [Volume button broken or not working on Android](https://granularvolume.com/guide/volume-buttons-not-working-android.html)
 
 ## Use cases
 
