@@ -70,6 +70,7 @@ Tablets are where this problem started: tablet speakers are made to fill a room,
 ## Other languages
 
 - [Deutsch](https://granularvolume.com/de/lautstaerke-unter-minimum-android.html)
+- [Deutsch: Tablet zu laut, auch auf der leisesten Stufe](https://granularvolume.com/de/tablet-zu-laut-leiseste-stufe.html)
 - [Español](https://granularvolume.com/es/bajar-volumen-por-debajo-del-minimo-android.html)
 - [Français](https://granularvolume.com/fr/baisser-volume-sous-le-minimum-android.html)
 - [Italiano](https://granularvolume.com/it/abbassare-volume-sotto-il-minimo-android.html)
