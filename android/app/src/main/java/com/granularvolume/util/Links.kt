@@ -37,10 +37,12 @@ object Links {
         }.getOrNull() ?: ""
         val subject = context.getString(com.granularvolume.R.string.gv_write_subject, version)
         val path = when (ControlLive.effect) {
-            ControlLive.Effect.PREFERRED -> "standard"
-            ControlLive.Effect.FALLBACK -> "fallback"
             ControlLive.Effect.NONE -> "none"
             ControlLive.Effect.UNKNOWN -> "not running"
+            // 1.8.2: which way, and how many other ways were tried before it.
+            else -> ControlLive.effectWay
+        } + Prefs.quietFix(context).let { fix ->
+            if (fix.tried == 0) "" else " (tried ${fix.tried}, floor +${fix.lift})"
         }
         val body = context.getString(
             com.granularvolume.R.string.gv_write_body,

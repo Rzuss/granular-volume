@@ -2,21 +2,32 @@
 
 All notable changes to Quiet Dial (Volume Control: Quiet Dial on Google Play, an app by Granular Volume) are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
-## 1.8.1 (versionCode 62)
+## 1.8.2 (versionCode 63)
 
-The end of the free week now reaches people whose control is off.
+Quiet steps on phones where they went silent, did nothing, or were refused.
+
+### Fixed
+- A quiet step tapped while the media volume was at 0 lit up over complete silence, because the app only ever
+  lowered the volume. A bar, a chevron or the mute button now brings the sound back at the lowest level, with the
+  quiet step already applied. When the volume is at 0 from outside the app, the dial reads "Muted" instead of a step.
+- A phone that refused the audio effect at start was asked once and never again. Android picks the output for the
+  effect at that moment, and with earphones connected and nothing playing it can pick one that refuses effects. The
+  app now asks again when sound starts and when the output changes, and rebuilds an effect that died with the
+  system's audio service.
+- On Bluetooth, phones with more than 25 volume steps send a lowest step that many earphones play as silence. The
+  quiet steps now rest a little above it there, and on Pixel phones with Android 17.
+
+### Added
+- "Quiet steps not right?" on the info sheet: one question, "It goes silent" or "Nothing changes", and every answer
+  tries another way of lowering the sound at once (effect with its limiter in use, gain at its output, loudness
+  effect, one effect per music app). The choice is kept for this phone only.
+- A last way for phones that refuse every effect on the output: the quiet steps work inside music apps that announce
+  their sound session to equalizers, and the info sheet says so.
+- "Write to us" now names the way in use and how many others were tried.
 
 ### Changed
-- A free week that ends while the control is off now posts the "free week has ended" note (the steps are paused,
-  one payment brings them back). Until now that person was told nothing until they happened to start the control.
-- The one reminder three days after the free week ended now also goes to someone whose control is off, with its
-  own title. It is still one reminder per install, shared with the held-level reminder, never after a sheet was
-  seen in the app, and never for a buyer or a long-time user. The notification channel description says so.
-- The reminder counts its three days from the moment the "free week has ended" note actually went up. Someone who
-  was never told hears that first, and a phone restarted long after the week ended no longer swaps the note for the
-  reminder a few seconds later.
-- A reminder that is already due waits a quarter of an hour instead of a few seconds, so it never lands in the shade
-  while the person is reading the same news in the app (the sheet they see retires it).
+- Pixel phones with Android 17 start with the limiter stage of the effect in use. Everywhere else the effect is
+  unchanged.
 
 ## 1.8.0 (versionCode 61)
 

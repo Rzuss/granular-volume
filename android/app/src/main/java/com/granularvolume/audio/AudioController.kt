@@ -11,10 +11,11 @@ import kotlinx.coroutines.flow.asStateFlow
  * Central audio controller. Manages strategy selection and exposes a StateFlow
  * for the current attenuation level so the UI can react reactively.
  *
- * Strategy selection order:
- *   1. DynamicsProcessingStrategy (preferred — clean, flat-spectrum)
- *   2. LoudnessEnhancerStrategy (fallback — OEM-dependent behavior)
- *   3. null (no effect available — notify user)
+ * Strategy selection order (1.8.2, see [QuietWay]): the way this device or this person settled on,
+ * then every other way that can attach where that one cannot. Landing on a lesser way is never the
+ * last word: [tryUpgrade] asks again when music starts or the output changes, because Android
+ * chooses the output an effect lands on at the moment it is created, and some outputs refuse
+ * every effect while others on the same phone accept it.
  */
 class AudioController(private val context: Context) {
 
@@ -67,11 +68,11 @@ class AudioController(private val context: Context) {
         private set
 
     /**
-     * 1.7.0: told after every [initialize], including the ones [reattach] runs: whether any
-     * effect is attached, and whether it is the preferred one. The service publishes it so
-     * "Your access" can say when this device is the reason the quiet steps do nothing.
+     * 1.7.0: told after every [initialize], including the ones [reattach] runs: the way that is
+     * attached (1.8.2; null when none is). The service publishes it so "Your access" can say
+     * when this device is the reason the quiet steps do nothing.
      */
-    var onEffectState: ((available: Boolean, preferred: Boolean) -> Unit)? = null
+    var onEffectState: ((way: QuietWay?) -> Unit)? = null
 
     /**
      * 1.8.0: told after every [initialize] and whenever another app takes or returns the control
@@ -81,13 +82,35 @@ class AudioController(private val context: Context) {
      */
     var onEffectControl: ((hasControl: Boolean) -> Unit)? = null
 
+    /** The way this device or this person settled on. Read at every attach. */
+    private fun wantedWay(): QuietWay =
+        Prefs.quietFix(context).way ?: EffectProbe.pretend(context, "manufacturer")
+            ?.let { QuietWay.defaultFor(it, EffectProbe.pretend(context, "sdk")?.toIntOrNull() ?: 0) }
+        ?: QuietWay.deviceDefault()
+
+    /** The way that is attached right now, or null. */
+    val activeWay: QuietWay? get() = strategy?.way
+
     /**
-     * True while the preferred DynamicsProcessing strategy holds the effect. False means
-     * either no strategy at all or the LoudnessEnhancer fallback, whose negative-gain
-     * support is OEM-dependent — both states that a caller may want to retry out of.
+     * True while the wanted way holds the effect. False means a lesser way, or nothing at all:
+     * both are states a caller may want to retry out of.
      */
     val usingPreferredStrategy: Boolean
-        get() = strategy is DynamicsProcessingStrategy
+        get() = strategy?.way == wantedWay()
+
+    private fun build(way: QuietWay): AudioEffectStrategy = when (way) {
+        QuietWay.STANDARD, QuietWay.LIMITER, QuietWay.POST_GAIN -> DynamicsProcessingStrategy(way)
+        QuietWay.LOUDNESS -> LoudnessEnhancerStrategy()
+        QuietWay.PER_APP -> PerAppStrategy()
+    }
+
+    private fun open(way: QuietWay): AudioEffectStrategy? {
+        if (EffectProbe.refuses(context, way)) {
+            Log.w(tag, "Test hook: ${way.key} refused")
+            return null
+        }
+        return build(way).takeIf { it.initialize() }
+    }
 
     /**
      * Initializes the best available AudioEffect strategy.
@@ -97,36 +120,63 @@ class AudioController(private val context: Context) {
     @Synchronized
     fun initialize(): Boolean {
         if (released) return false
-        val strategies: List<AudioEffectStrategy> = listOf(
-            DynamicsProcessingStrategy(),
-            LoudnessEnhancerStrategy()
-        )
-
-        for (s in strategies) {
-            if (s.initialize()) {
-                strategy = s
-                isEffectAvailable = true
-                s.onControlChanged = { granted ->
-                    Log.i(tag, "Effect control ${if (granted) "returned" else "taken by another app"}")
-                    if (granted) setAttenuation(_attenuationDb.value, GainSource.SYSTEM)
-                    onEffectControl?.invoke(granted)
-                }
-                Log.i(tag, "Using strategy: ${s::class.simpleName}")
-                // Apply persisted attenuation immediately, THROUGH the gate: a stale
-                // deep level from a refunded or pre-gate state re-clamps at service start.
-                setAttenuation(_attenuationDb.value, GainSource.SYSTEM)
-                onEffectState?.invoke(true, usingPreferredStrategy)
-                onEffectControl?.invoke(s.hasControl())
-                return true
-            }
+        if (strategy != null) return true   // self repair got here first (1.8.2)
+        for (way in QuietWay.attachOrder(wantedWay())) {
+            adopt(open(way) ?: continue)
+            return true
         }
-
         Log.e(tag, "No AudioEffect strategy available on this device")
         isEffectAvailable = false
-        onEffectState?.invoke(false, false)
+        onEffectState?.invoke(null)
         onEffectControl?.invoke(true)
         return false
     }
+
+    /** Makes [s] the way in use and puts the current level on it. */
+    private fun adopt(s: AudioEffectStrategy) {
+        strategy = s
+        isEffectAvailable = true
+        s.onControlChanged = { granted ->
+            Log.i(tag, "Effect control ${if (granted) "returned" else "taken by another app"}")
+            if (granted) setAttenuation(_attenuationDb.value, GainSource.SYSTEM)
+            onEffectControl?.invoke(granted)
+        }
+        Log.i(tag, "Using strategy: ${s.way.key}")
+        // Apply persisted attenuation immediately, THROUGH the gate: a stale
+        // deep level from a refunded or pre-gate state re-clamps at service start.
+        setAttenuation(_attenuationDb.value, GainSource.SYSTEM)
+        onEffectState?.invoke(s.way)
+        onEffectControl?.invoke(s.hasControl())
+    }
+
+    /**
+     * 1.8.2: one more attempt at a better way than the one in use, without ever letting go of
+     * the one in use first: the sound is held by one or the other at every moment.
+     * @return true if the way in use changed
+     */
+    @Synchronized
+    fun tryUpgrade(): Boolean {
+        if (released || usingPreferredStrategy) return false
+        val current = strategy
+        // Attaching a second effect of the same kind takes the control from the first. That is
+        // us, not another app, and must not be announced as one.
+        val told = current?.onControlChanged
+        current?.onControlChanged = null
+        for (way in QuietWay.attachOrder(wantedWay())) {
+            if (way == current?.way) break   // everything better was refused again
+            val better = open(way) ?: continue
+            Log.i(tag, "Upgraded: ${current?.way?.key ?: "none"} -> ${way.key}")
+            adopt(better)
+            current?.release()
+            return true
+        }
+        current?.onControlChanged = told
+        return false
+    }
+
+    /** 1.8.2: whether the attached effect still exists. No effect at all is not "alive". */
+    @Synchronized
+    fun isEffectAlive(): Boolean = strategy?.isAlive() ?: false
 
     /**
      * Where a gain request comes from — the gate treats each origin differently.

@@ -230,7 +230,8 @@ class FullRangeCoordinator(
             val totalDb = curve.relDb[safeIdx] + audioController.attenuationDb.value
             curve.nearestRung(totalDb)
         } else {
-            (streamVol.maxIndex(stream) - idx).coerceAtLeast(0)
+            // A step below a lifted floor has no bar of its own: it reads as the last one (1.8.2).
+            (streamVol.maxIndex(stream) - idx).coerceIn(0, (upperPositionCount() - 1).coerceAtLeast(0))
         }
     }
 
@@ -268,6 +269,7 @@ class FullRangeCoordinator(
      * whichever output now carries the voice. Called by the service's AudioDeviceCallback.
      */
     fun onRouteChanged() {
+        heal()
         if (!streamVol.inCall()) return
         reattachNow("route-change")
         scheduleSettleReattach()
@@ -283,10 +285,55 @@ class FullRangeCoordinator(
         if (!audioController.usingPreferredStrategy) reattachNow("retry")
     }
 
+    // ── Self repair (1.8.2) ─────────────────────────────────────────
+    /** Device calls that can take a moment run here, never on the main thread. */
+    private val healThread = android.os.HandlerThread("gv-heal").apply { start() }
+    private val healHandler = Handler(healThread.looper)
+    private var upgradesLeft = MAX_UPGRADES_OVER_FALLBACK
+
+    /** Told after every self-repair pass, so the service can say the truth once, when it is known. */
+    var onHealed: (() -> Unit)? = null
+
+    private val healPass = Runnable {
+        if (audioController.activeWay != null && !audioController.isEffectAlive()) {
+            // The system's audio service restarted, or the maker's stack switched the effect
+            // off. The dial went on showing a level that was no longer there.
+            Log.w(tag, "Effect is gone, rebuilding it")
+            audioController.reattach()
+            notifyUi()
+        } else if (!audioController.usingPreferredStrategy) {
+            // LoudnessEnhancer works on the phones that land on it, so the better way is asked
+            // for a limited number of times. A phone without any effect on its output is asked
+            // every time: there is nothing to lose there.
+            val onFallback = audioController.activeWay == QuietWay.LOUDNESS
+            if (!onFallback || upgradesLeft-- > 0) {
+                if (audioController.tryUpgrade()) notifyUi()
+            }
+        }
+        onHealed?.invoke()
+    }
+
+    /**
+     * Looks after the effect at the moments that matter: sound started, or the output changed.
+     * Two passes, because the output a player opens is often not there yet when it says "playing".
+     *
+     * Why this exists (2026-12-16): Android picks the output for an effect on the mix when the
+     * effect is created. With earphones connected and nothing playing it can pick one that
+     * refuses effects altogether, and the control used to ask once, at start, and never again.
+     */
+    fun heal() {
+        healHandler.removeCallbacks(healPass)
+        healHandler.postDelayed(healPass, HEAL_FIRST_MS)
+        healHandler.postDelayed(healPass, HEAL_SECOND_MS)
+    }
+
     /** Drops every pending re-attach pass. Called when the control stops (1.7.1). */
     fun release() {
         handler.removeCallbacks(settleReattach)
         handler.removeCallbacks(retryReattach)
+        healHandler.removeCallbacks(healPass)
+        healThread.quitSafely()
+        onHealed = null
     }
 
     private fun scheduleSettleReattach() {
@@ -320,12 +367,19 @@ class FullRangeCoordinator(
         // If the user disabled Absolute Volume in developer options, the phone-side curve
         // is back in charge and the uniform ladder is trustworthy again.
         val wireless = VolumeCurve.isWirelessRoute(am)
+        streamVol.mediaFloorLift = floorLift()
         mediaCurve = if (wireless && !absoluteVolumeDisabled()) {
             Log.i(tag, "Wireless route with Absolute Volume: raw-index upper zone")
             null
         } else {
-            VolumeCurve.read(am, AudioManager.STREAM_MUSIC)
+            VolumeCurve.read(am, AudioManager.STREAM_MUSIC, streamVol.minAudibleIndex(AudioManager.STREAM_MUSIC))
         }
+        if (isMuted && silencedOutside && streamVol.index(AudioManager.STREAM_MUSIC) > 0) {
+            // The silence belonged to the output that just went away.
+            isMuted = false
+            silencedOutside = false
+        }
+        syncOutsideSilence()
         if (isMuted) {
             // The saved pre-mute level belonged to the previous route, and indices are per
             // route: restoring a headset level onto the speaker would be a loud surprise.
@@ -337,6 +391,58 @@ class FullRangeCoordinator(
                            else streamVol.minAudibleIndex(AudioManager.STREAM_MUSIC)
         }
         surrendered = false
+        notifyUi()
+    }
+
+    /** True when the sound goes to Bluetooth that turns our number into loudness by itself. */
+    fun isRemoteVolume(): Boolean =
+        EffectProbe.pretend(appContext, "wireless") == "1" ||
+            (VolumeCurve.isRemoteVolumeRoute(am) && !absoluteVolumeDisabled())
+
+    /**
+     * 1.8.2: how far above the device's lowest step the media floor rests on this output: what
+     * the person asked for here ([QuietFix.lift]), or what the number of steps asks for.
+     */
+    private fun floorLift(): Int {
+        val remote = isRemoteVolume()
+        val media = AudioManager.STREAM_MUSIC
+        val own = if (!remote) 0 else WirelessFloor.liftFor(
+            streamVol.maxIndex(media), streamVol.lowestIndex(media),
+            QuietWay.isPixelWithNewStack(
+                EffectProbe.pretend(appContext, "manufacturer") ?: android.os.Build.MANUFACTURER ?: "",
+                EffectProbe.pretend(appContext, "sdk")?.toIntOrNull() ?: android.os.Build.VERSION.SDK_INT
+            )
+        )
+        val asked = if (Prefs.isQuietLiftWireless(appContext) == remote) Prefs.quietFix(appContext).lift else 0
+        return own + asked * WirelessFloor.unit(streamVol.maxIndex(media))
+    }
+
+    /**
+     * The next thing to try for what the person hears, applied at once (1.8.2).
+     * @return false when everything was tried
+     */
+    fun applySymptom(symptom: QuietSymptom): Boolean {
+        val remote = isRemoteVolume()
+        while (true) {
+            val running = audioController.activeWay ?: QuietWay.STANDARD
+            val next = Prefs.quietFix(appContext).next(symptom, remote, running) ?: return false
+            Log.i(tag, "Symptom $symptom (remote=$remote, running=${running.key}) -> ${next.way?.key} lift=${next.lift}")
+            applyFix(next, remote)
+            // A way this phone refuses is not an answer: go straight on to the one after it.
+            if (audioController.usingPreferredStrategy) return true
+        }
+    }
+
+    /** Back to what this phone starts with. */
+    fun resetFix() = applyFix(QuietFix(), isRemoteVolume())
+
+    private fun applyFix(fix: QuietFix, remote: Boolean) {
+        Prefs.setQuietFix(appContext, fix, remote)
+        upgradesLeft = MAX_UPGRADES_OVER_FALLBACK
+        if (!audioController.usingPreferredStrategy) audioController.reattach()
+        refreshCurve()
+        // Audible at once: someone in the quiet zone hears the difference without another tap.
+        if (zoneQuiet && !isMuted) pinMediaFloor()
         notifyUi()
     }
 
@@ -413,7 +519,7 @@ class FullRangeCoordinator(
      * User selected quiet-zone step [stepDb] (one of OverlayManager.STEP_DB). Pins the media
      * stream at its floor and hands the rest to the gain — exactly today's behaviour.
      */
-    fun applyQuiet(stepDb: Float) {
+    fun applyQuiet(stepDb: Float, mayRaise: Boolean = true) {
         // Locked: refuse before touching anything. Letting this run would pin the media
         // stream, set zoneQuiet, and render stepDb as the live position while the gate
         // holds the actual gain at 0 dB. The dial would be stating a level the device
@@ -426,10 +532,15 @@ class FullRangeCoordinator(
         // the same loudness. A dial that moves while the sound does not is the one thing this
         // class must never do. VoIP calls fall through and work normally.
         if (streamVol.inCellularCall()) { onQuietUnavailable?.invoke(); notifyUi(); return }
-        if (isMuted) cancelMute()
         surrendered = false
-        val media = AudioManager.STREAM_MUSIC
-        streamVol.lowerTo(media, streamVol.minAudibleIndex(media))
+        // 1.8.2: the gain first, then the floor. Coming out of silence the floor is a RAISE, and
+        // the level it lands on must already be the quiet one. A mute ends here by going straight
+        // to the floor instead of through the level from before it.
+        val fromSilence = isMuted || streamVol.index(AudioManager.STREAM_MUSIC) == 0
+        isMuted = false
+        silencedOutside = false
+        if (fromSilence) audioController.setAttenuation(stepDb, AudioController.GainSource.QUIET_STEP)
+        pinMediaFloor(mayRaise)
         // VoIP call: the audible stream is the voice stream, which the media floor does not
         // touch. Drop it to its own minimum too, so hardware does its half and the gain (which
         // DOES reach VoIP audio, owner-verified in a WhatsApp call) carries the rest.
@@ -440,6 +551,23 @@ class FullRangeCoordinator(
         audioController.setAttenuation(stepDb, AudioController.GainSource.QUIET_STEP)
         zoneQuiet = true
         notifyUi()
+    }
+
+    /**
+     * Puts the media stream on the floor the quiet steps rest on.
+     *
+     * Until 1.8.1 this could only lower. A media volume that was already at 0 therefore stayed at
+     * 0, and every quiet step the person tapped lit up over complete silence ("Leiser-Bereich
+     * komplett stumm", "the sound simply gets muted"; reproduced on 1.8.0, 2026-12-16). The rule
+     * that corrections only ever lower is untouched: this runs for a tap on our own dial, which
+     * asks for a quiet sound and not for none.
+     */
+    private fun pinMediaFloor(mayRaise: Boolean = true) {
+        val media = AudioManager.STREAM_MUSIC
+        val floor = streamVol.minAudibleIndex(media)
+        val now = streamVol.index(media)
+        if (now > floor) streamVol.lowerTo(media, floor)
+        else if (now < floor && mayRaise) streamVol.setIndex(media, floor)
     }
 
     // ────────────────────────────────────────────────────────────────
@@ -472,6 +600,24 @@ class FullRangeCoordinator(
         }
     }
 
+    /**
+     * 1.8.2: the media volume is at 0 and not by our button: the keys, the system's slider, a
+     * bedtime routine. It stays at 0, nobody's silence is undone. What changes is the dial, which
+     * used to go on showing "-15 dB" over it: it now reads MUTE, and the mute button, a chevron
+     * or a bar brings the sound back, quietly.
+     */
+    @Volatile
+    private var silencedOutside = false
+
+    private fun syncOutsideSilence() {
+        if (isMuted || streamVol.index(AudioManager.STREAM_MUSIC) != 0) return
+        preMuteIndex = streamVol.minAudibleIndex(AudioManager.STREAM_MUSIC)
+        preMuteAttenuation = audioController.attenuationDb.value
+        silencedOutside = true
+        isMuted = true
+        Log.i(tag, "Media volume is at 0 from outside: the dial reads mute")
+    }
+
     fun toggleMute() {
         // Unmuting is always allowed: a locked device must never be left stuck at silence.
         if (!isMuted && lockedProvider()) { onLockedInteraction?.invoke(null); return }
@@ -479,6 +625,7 @@ class FullRangeCoordinator(
             preMuteIndex = streamVol.index(AudioManager.STREAM_MUSIC)
             preMuteAttenuation = audioController.attenuationDb.value
             streamVol.muteMedia()
+            silencedOutside = false
             isMuted = true
             notifyUi()
         }
@@ -489,6 +636,7 @@ class FullRangeCoordinator(
         streamVol.restoreMedia(preMuteIndex)
         audioController.setAttenuation(preMuteAttenuation, AudioController.GainSource.SYSTEM)
         isMuted = false
+        silencedOutside = false
         notifyUi()
     }
 
@@ -508,13 +656,20 @@ class FullRangeCoordinator(
         // quieter. The keys have chosen; nothing is restored.
         if (isMuted && stream == AudioManager.STREAM_MUSIC && to > from) {
             isMuted = false
+            silencedOutside = false
             if (inQuietZone()) {
                 // Back in the quiet zone at the step held before the mute: the stream belongs
-                // at its floor there, and lowering is always allowed.
-                streamVol.lowerTo(stream, streamVol.minAudibleIndex(stream))
+                // at its floor there. Coming up from silence that can also be a step or two up,
+                // on an output whose lowest steps are silent themselves (1.8.2).
+                pinMediaFloor()
                 notifyUi()
                 return
             }
+        }
+        if (stream == AudioManager.STREAM_MUSIC && to == 0 && !isMuted) {
+            syncOutsideSilence()
+            notifyUi()
+            return
         }
         if (!inQuietZone() || stream != AudioManager.STREAM_MUSIC) {
             // Upper zone / other stream: display sync only — plus the 1.4.4 press
@@ -632,5 +787,10 @@ class FullRangeCoordinator(
         private const val REATTACH_SETTLE_MS = 1_000L
         private const val REATTACH_RETRY_MS = 1_500L
         private const val MAX_REATTACH_RETRIES = 3
+
+        // Self repair: once the player's output had time to open, and once more for slow ones.
+        private const val HEAL_FIRST_MS = 400L
+        private const val HEAL_SECOND_MS = 2_500L
+        private const val MAX_UPGRADES_OVER_FALLBACK = 6
     }
 }

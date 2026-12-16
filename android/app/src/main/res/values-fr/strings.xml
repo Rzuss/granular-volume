@@ -162,8 +162,17 @@
     <string name="gv_support_cta_price">Soutenir l\'appli, %1$s</string>
     <string name="gv_support_thanks">Merci de soutenir l\'appli. Tout reste gratuit pour vous, exactement comme avant.</string>
     <string name="gv_effect_none">Cet appareil n\'a pas laissé l\'appli appliquer ses crans silencieux. La plage normale au-dessus de la ligne fonctionne toujours.</string>
-    <string name="gv_effect_fallback">Cet appareil utilise un effet audio de secours. Si le son ne change pas quand vous touchez une barre sous la ligne, cet appareil ne prend pas en charge les crans silencieux.</string>
+    <string name="gv_effect_fallback">Cet appareil utilise un effet audio de secours. Si le son ne change pas quand vous touchez une barre sous la ligne, utilisez le lien ci-dessous.</string>
     <string name="gv_effect_taken">Une autre appli audio contrôle le son en ce moment ; les crans silencieux peuvent ne pas fonctionner.</string>
+    <!-- 1.8.2: one question, two answers, each tries the next way. -->
+    <string name="gv_effect_per_app">Ce téléphone n\'autorise pas les crans silencieux pour tout le son. Ils fonctionnent dans les applis de musique qui partagent leur son avec les égaliseurs : lancez votre musique, puis touchez une barre sous la ligne.</string>
+    <string name="gv_fix_open">Un souci avec les crans silencieux ?</string>
+    <string name="gv_fix_ask">Lancez un son, touchez une barre sous la ligne et écoutez. Qu\'entendez-vous ?</string>
+    <string name="gv_fix_silent">Le son se coupe</string>
+    <string name="gv_fix_nothing">Rien ne change</string>
+    <string name="gv_fix_changed">Modifié. Touchez une barre sous la ligne et écoutez à nouveau. Si ce n\'est toujours pas bon, répondez encore une fois.</string>
+    <string name="gv_fix_exhausted">C\'est tout ce que l\'appli peut essayer sur ce téléphone. Écrivez-nous ci-dessous : le message indique déjà ce qui a été essayé.</string>
+    <string name="gv_fix_reset">Revenir au réglage standard</string>
     <string name="gv_update_ready">Une nouvelle version est prête.</string>
     <string name="gv_update_cta">Mettre à jour</string>
     <string name="gv_info_cta_support">Soutenir cette appli sur Google Play</string>

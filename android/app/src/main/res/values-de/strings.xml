@@ -162,8 +162,17 @@
     <string name="gv_support_cta_price">Die App unterstützen, %1$s</string>
     <string name="gv_support_thanks">Danke, dass du die App unterstützt. Für dich bleibt alles kostenlos, genau wie vorher.</string>
     <string name="gv_effect_none">Dieses Gerät hat der App nicht erlaubt, ihre leisen Stufen anzuwenden. Der normale Bereich über der Linie funktioniert weiterhin.</string>
-    <string name="gv_effect_fallback">Dieses Gerät nutzt einen Ersatz-Audioeffekt. Wenn sich der Ton nicht ändert, wenn du auf einen Balken unter der Linie tippst, unterstützt dieses Gerät die leisen Stufen nicht.</string>
+    <string name="gv_effect_fallback">Dieses Gerät nutzt einen Ersatz-Audioeffekt. Wenn sich der Ton nicht ändert, wenn du auf einen Balken unter der Linie tippst, nutze den Link darunter.</string>
     <string name="gv_effect_taken">Eine andere Audio-App steuert gerade den Ton; die leisen Stufen funktionieren dann eventuell nicht.</string>
+    <!-- 1.8.2: one question, two answers, each tries the next way. -->
+    <string name="gv_effect_per_app">Dieses Handy erlaubt leise Stufen nicht für den gesamten Ton. Sie wirken in Musik-Apps, die ihren Ton für Equalizer freigeben: Starte deine Musik und tippe dann auf einen Balken unter der Linie.</string>
+    <string name="gv_fix_open">Leise Stufen stimmen nicht?</string>
+    <string name="gv_fix_ask">Spiele etwas ab, tippe auf einen Balken unter der Linie und höre hin. Was hörst du?</string>
+    <string name="gv_fix_silent">Es wird stumm</string>
+    <string name="gv_fix_nothing">Nichts ändert sich</string>
+    <string name="gv_fix_changed">Geändert. Tippe auf einen Balken unter der Linie und höre noch einmal hin. Wenn es noch nicht stimmt, antworte erneut.</string>
+    <string name="gv_fix_exhausted">Das war alles, was die App auf diesem Handy versuchen kann. Schreib uns unten: In der Nachricht steht bereits, was versucht wurde.</string>
+    <string name="gv_fix_reset">Zurück zur Standardeinstellung</string>
     <string name="gv_update_ready">Eine neuere Version ist bereit.</string>
     <string name="gv_update_cta">Aktualisieren</string>
     <string name="gv_info_cta_support">Diese App auf Google Play unterstützen</string>

@@ -162,8 +162,17 @@
     <string name="gv_support_cta_price">Apoiar o app, %1$s</string>
     <string name="gv_support_thanks">Obrigado por apoiar o app. Tudo continua grátis para você, exatamente como antes.</string>
     <string name="gv_effect_none">Este aparelho não deixou o app aplicar os passos silenciosos. A faixa normal acima da linha continua funcionando.</string>
-    <string name="gv_effect_fallback">Este aparelho está usando um efeito de áudio alternativo. Se o som não mudar ao tocar uma barra abaixo da linha, este aparelho não oferece suporte aos passos silenciosos.</string>
+    <string name="gv_effect_fallback">Este aparelho está usando um efeito de áudio alternativo. Se o som não mudar ao tocar uma barra abaixo da linha, use o link abaixo.</string>
     <string name="gv_effect_taken">Outro app de áudio está controlando o som agora; os passos silenciosos podem não funcionar.</string>
+    <!-- 1.8.2: one question, two answers, each tries the next way. -->
+    <string name="gv_effect_per_app">Este celular não permite os passos silenciosos para todo o som. Eles funcionam nos apps de música que compartilham o som com equalizadores: inicie sua música e depois toque em uma barra abaixo da linha.</string>
+    <string name="gv_fix_open">Os passos silenciosos não estão certos?</string>
+    <string name="gv_fix_ask">Toque algum som, toque em uma barra abaixo da linha e escute. O que você ouve?</string>
+    <string name="gv_fix_silent">Fica em silêncio</string>
+    <string name="gv_fix_nothing">Nada muda</string>
+    <string name="gv_fix_changed">Alterado. Toque em uma barra abaixo da linha e escute de novo. Se ainda não estiver certo, responda mais uma vez.</string>
+    <string name="gv_fix_exhausted">Isso é tudo o que o app pode tentar neste celular. Escreva para nós abaixo: a mensagem já diz o que foi tentado.</string>
+    <string name="gv_fix_reset">Voltar ao ajuste padrão</string>
     <string name="gv_update_ready">Uma versão mais nova está pronta.</string>
     <string name="gv_update_cta">Atualizar</string>
     <string name="gv_info_cta_support">Apoiar este app no Google Play</string>

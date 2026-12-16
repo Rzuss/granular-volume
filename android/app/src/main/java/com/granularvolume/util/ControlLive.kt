@@ -24,7 +24,22 @@ object ControlLive {
     var sessionOpen = false
 
     /** How the quiet steps are attached on this device, as far as the service has seen. */
-    enum class Effect { UNKNOWN, PREFERRED, FALLBACK, NONE }
+    enum class Effect { UNKNOWN, PREFERRED, FALLBACK, PER_APP, NONE }
+
+    /** 1.8.2: the way in use, by name, for the first lines of a message to the developer. */
+    @Volatile
+    var effectWay = ""
+
+    /**
+     * 1.8.2: "what do you hear?" answered on the access sheet. The running service tries the next
+     * thing and answers whether there was one. Null while no control runs.
+     */
+    @Volatile
+    var onSymptom: ((com.granularvolume.audio.QuietSymptom) -> Boolean)? = null
+
+    /** 1.8.2: back to the way this phone starts with. */
+    @Volatile
+    var onFixReset: (() -> Unit)? = null
 
     @Volatile
     var effect = Effect.UNKNOWN
@@ -45,6 +60,9 @@ object ControlLive {
         sessionOpen = false
         effect = Effect.UNKNOWN
         effectTaken = false
+        effectWay = ""
+        onSymptom = null
+        onFixReset = null
         onReviewCard = null
     }
 }

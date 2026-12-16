@@ -1,5 +1,6 @@
 package com.granularvolume.audio
 
+import android.media.audiofx.AudioEffect
 import android.media.audiofx.DynamicsProcessing
 import android.util.Log
 
@@ -9,8 +10,14 @@ import android.util.Log
  *
  * Advantage: The output gain stage is a linear scaler applied after all other
  * processing, giving us precise dB control without EQ artifacts.
+ *
+ * 1.8.2: one class, three shapes ([QuietWay.STANDARD], [QuietWay.LIMITER], [QuietWay.POST_GAIN]),
+ * on the output mix or inside one app's session.
  */
-class DynamicsProcessingStrategy : AudioEffectStrategy {
+class DynamicsProcessingStrategy(
+    override val way: QuietWay = QuietWay.STANDARD,
+    private val sessionId: Int = AudioEffectStrategy.GLOBAL_SESSION_ID
+) : AudioEffectStrategy {
 
     private val tag = "GranularVolume:DynProc"
     private var dp: DynamicsProcessing? = null
@@ -18,30 +25,57 @@ class DynamicsProcessingStrategy : AudioEffectStrategy {
     override var onControlChanged: ((granted: Boolean) -> Unit)? = null
 
     override fun initialize(): Boolean {
+        var created: DynamicsProcessing? = null
         return try {
+            val limiter = way != QuietWay.STANDARD
             val config = DynamicsProcessing.Config.Builder(
                 DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION,
                 /* channelCount */ CHANNEL_COUNT,
                 /* preEqInUse */ false, /* preEqBandCount */ 0,
                 /* mbcInUse */ false, /* mbcBandCount */ 0,
                 /* postEqInUse */ false, /* postEqBandCount */ 0,
-                /* limiterInUse */ false
+                /* limiterInUse */ limiter
             ).build()
 
-            dp = DynamicsProcessing(
-                AudioEffectStrategy.EFFECT_PRIORITY,
-                AudioEffectStrategy.GLOBAL_SESSION_ID,
-                config
-            ).also { effect ->
-                effect.enabled = true
-                effect.setControlStatusListener { _, granted -> onControlChanged?.invoke(granted) }
-                Log.i(tag, "DynamicsProcessing initialized successfully")
+            val effect = DynamicsProcessing(AudioEffectStrategy.EFFECT_PRIORITY, sessionId, config)
+            created = effect
+            if (limiter) effect.setLimiterAllChannelsTo(limiterWith(0f))
+            effect.setEnabled(true)
+            // Created and ours, yet it did not switch on: it will never move the sound. Without
+            // the control it is another app's to switch, which is a different story (1.8.0).
+            if (effect.hasControl() && !effect.enabled) {
+                Log.w(tag, "DynamicsProcessing (${way.key}) did not switch on")
+                effect.release()
+                return false
             }
+            effect.setControlStatusListener { _, granted -> onControlChanged?.invoke(granted) }
+            dp = effect
+            Log.i(tag, "DynamicsProcessing initialized successfully (${way.key}, session $sessionId)")
             true
         } catch (e: RuntimeException) {
-            Log.e(tag, "DynamicsProcessing initialization failed: ${e.message}")
+            Log.e(tag, "DynamicsProcessing (${way.key}) initialization failed: ${e.message}")
+            runCatching { created?.release() }
             false
         }
+    }
+
+    /** Catches nothing at or below full scale less a decibel, so it only ever carries the gain. */
+    private fun limiterWith(postGainDb: Float) = DynamicsProcessing.Limiter(
+        /* inUse */ true, /* enabled */ true, /* linkGroup */ 0,
+        LIMITER_ATTACK_MS, LIMITER_RELEASE_MS, LIMITER_RATIO, LIMITER_THRESHOLD_DB, postGainDb
+    )
+
+    override fun isAlive(): Boolean {
+        val effect = dp ?: return false
+        // `enabled` is a local flag that stays true after the audio service died. Switching on
+        // an effect that is already on costs nothing and answers with the real state.
+        return runCatching {
+            when (effect.setEnabled(true)) {
+                AudioEffect.SUCCESS -> effect.enabled
+                AudioEffect.ERROR_DEAD_OBJECT, AudioEffect.ERROR_NO_INIT -> false
+                else -> true   // another app holds the control, or the device does not say
+            }
+        }.getOrDefault(true)
     }
 
     override fun hasControl(): Boolean = runCatching { dp?.hasControl() }.getOrNull() ?: true
@@ -54,7 +88,8 @@ class DynamicsProcessingStrategy : AudioEffectStrategy {
             // output-gain setter. The input-gain stage is the correct equivalent: it is
             // a flat, frequency-independent dB scaler applied across all channels — giving
             // exactly the clean, no-coloring attenuation the design calls for.
-            effect.setInputGainAllChannelsTo(dB)
+            if (way == QuietWay.POST_GAIN) effect.setLimiterAllChannelsTo(limiterWith(dB))
+            else effect.setInputGainAllChannelsTo(dB)
         } catch (e: RuntimeException) {
             Log.e(tag, "setAttenuation failed: ${e.message}")
         }
@@ -62,7 +97,7 @@ class DynamicsProcessingStrategy : AudioEffectStrategy {
 
     override fun release() {
         dp?.run {
-            enabled = false
+            runCatching { setEnabled(false) }
             release()
         }
         dp = null
@@ -72,5 +107,10 @@ class DynamicsProcessingStrategy : AudioEffectStrategy {
     private companion object {
         // Stereo output mix — two channels on the global session.
         const val CHANNEL_COUNT = 2
+
+        const val LIMITER_ATTACK_MS = 1f
+        const val LIMITER_RELEASE_MS = 60f
+        const val LIMITER_RATIO = 10f
+        const val LIMITER_THRESHOLD_DB = -1f
     }
 }

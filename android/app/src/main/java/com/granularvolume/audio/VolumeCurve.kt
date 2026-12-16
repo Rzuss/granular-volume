@@ -99,8 +99,9 @@ class VolumeCurve private constructor(
          * Reads the curve for [streamType] on the current output route.
          * @return the curve, or null if the device returns implausible values — callers must
          *         treat null as "no ladder, use raw hardware indices".
+         * @param floorIndex the step the ladder ends on, when it is not the device's lowest (1.8.2)
          */
-        fun read(am: AudioManager, streamType: Int): VolumeCurve? {
+        fun read(am: AudioManager, streamType: Int, floorIndex: Int = 0): VolumeCurve? {
             val deviceType = currentOutputDeviceType(am)
             val max = am.getStreamMaxVolume(streamType)
             val min = am.getStreamMinVolume(streamType)
@@ -128,7 +129,7 @@ class VolumeCurve private constructor(
                     return null
                 }
             }
-            val minAudible = maxOf(1, min)
+            val minAudible = maxOf(1, min, floorIndex)
             if (minAudible > max) return null
             val range = -rel[minAudible]
             if (range < MIN_PLAUSIBLE_RANGE_DB || range > MAX_PLAUSIBLE_RANGE_DB) {
@@ -155,6 +156,17 @@ class VolumeCurve private constructor(
             AudioDeviceInfo.TYPE_BLE_SPEAKER,   // API 31
             AudioDeviceInfo.TYPE_BLE_BROADCAST  // API 33
         )
+
+        /**
+         * 1.8.2: wireless outputs that receive the volume as a number and turn it into loudness
+         * themselves. Hearing aids and call links are left out: their scales are their own.
+         */
+        fun isRemoteVolumeRoute(am: AudioManager): Boolean =
+            am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any {
+                it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                    it.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
+                    it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER
+            }
 
         /** True when any wireless output is connected and likely carrying media. */
         fun isWirelessRoute(am: AudioManager): Boolean =

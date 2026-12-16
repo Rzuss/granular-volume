@@ -75,8 +75,23 @@ class StreamVolumeController(context: Context) {
     /**
      * Lowest index that still produces sound, floored at 1: the slider must never produce
      * hardware mute (index 0) — true silence is exclusively the mute button's job.
+     *
+     * 1.8.2: "still produces sound" is not always step 1. On some Bluetooth earphones the lowest
+     * steps are silence, so the media floor can rest a little higher ([mediaFloorLift]); every
+     * user of the floor (the quiet zone, the ladder, the corrections) reads it here.
      */
-    fun minAudibleIndex(stream: Int): Int = maxOf(1, am.getStreamMinVolume(stream))
+    fun minAudibleIndex(stream: Int): Int {
+        val lowest = lowestIndex(stream)
+        if (stream != AudioManager.STREAM_MUSIC || mediaFloorLift <= 0) return lowest
+        return (lowest + mediaFloorLift).coerceAtMost(maxOf(lowest, maxIndex(stream) / 3))
+    }
+
+    /** The device's own lowest step above silence. */
+    fun lowestIndex(stream: Int): Int = maxOf(1, am.getStreamMinVolume(stream))
+
+    /** Steps the media floor rests above [lowestIndex]. Set per output by the coordinator. */
+    @Volatile
+    var mediaFloorLift: Int = 0
 
     /**
      * Explicit user-initiated set (slider touch). May move in either direction.

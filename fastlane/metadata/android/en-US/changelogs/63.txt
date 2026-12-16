@@ -1,0 +1,1 @@
+Quiet steps now work on more phones and earphones. If the volume is at zero, a tap on a quiet bar brings the sound back softly instead of leaving it silent. If a phone blocks the steps at first, the app tries again when your music starts. And if something still sounds wrong, tap "Quiet steps not right?" and tell the app what you hear: it tries another way at once.
