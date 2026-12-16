@@ -550,6 +550,7 @@ class FullRangeCoordinator(
         }
         audioController.setAttenuation(stepDb, AudioController.GainSource.QUIET_STEP)
         zoneQuiet = true
+        syncOutsideSilence()   // only when it may not raise: the dial must not light a step over silence
         notifyUi()
     }
 
@@ -605,12 +606,15 @@ class FullRangeCoordinator(
      * bedtime routine. It stays at 0, nobody's silence is undone. What changes is the dial, which
      * used to go on showing "-15 dB" over it: it now reads MUTE, and the mute button, a chevron
      * or a bar brings the sound back, quietly.
+     *
+     * Not on a locked dial: there every touch opens the purchase sheet, and a dial in mute would
+     * answer the touch by unmuting instead (found by Layer A, A14, on the first 1.8.2 build).
      */
     @Volatile
     private var silencedOutside = false
 
     private fun syncOutsideSilence() {
-        if (isMuted || streamVol.index(AudioManager.STREAM_MUSIC) != 0) return
+        if (isMuted || lockedDisplayProvider() || streamVol.index(AudioManager.STREAM_MUSIC) != 0) return
         preMuteIndex = streamVol.minAudibleIndex(AudioManager.STREAM_MUSIC)
         preMuteAttenuation = audioController.attenuationDb.value
         silencedOutside = true
@@ -668,8 +672,7 @@ class FullRangeCoordinator(
         }
         if (stream == AudioManager.STREAM_MUSIC && to == 0 && !isMuted) {
             syncOutsideSilence()
-            notifyUi()
-            return
+            if (isMuted) { notifyUi(); return }
         }
         if (!inQuietZone() || stream != AudioManager.STREAM_MUSIC) {
             // Upper zone / other stream: display sync only — plus the 1.4.4 press

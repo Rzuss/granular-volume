@@ -809,7 +809,9 @@ class VolumeControlService : Service() {
             return
         }
         Log.i(tag, "Key landing on ${if (pending != null) "the refused step" else "the stored place"} (${target}dB)")
-        coordinator.applyQuiet(target, mayRaise = false)
+        // A step they reached for is asked for, so it is heard even from silence. A place they left
+        // long ago is not: a phone at 0 stays at 0, and the dial reads Muted (1.8.2).
+        coordinator.applyQuiet(target, mayRaise = pending != null)
     }
 
     /**
