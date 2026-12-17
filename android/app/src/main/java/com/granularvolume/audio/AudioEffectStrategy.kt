@@ -5,6 +5,9 @@ package com.granularvolume.audio
  * Allows runtime strategy selection based on device capability.
  */
 interface AudioEffectStrategy {
+    /** 1.8.2: which of the ways this is. */
+    val way: QuietWay
+
     /** @return true if the effect was successfully initialized */
     fun initialize(): Boolean
 
@@ -26,6 +29,13 @@ interface AudioEffectStrategy {
 
     /** 1.8.0: told when [hasControl] changes. Called on the main thread by the audio framework. */
     var onControlChanged: ((granted: Boolean) -> Unit)?
+
+    /**
+     * 1.8.2: false when the effect behind this instance is gone (the system's audio service
+     * restarted, or the maker's stack switched it off), so every write would go nowhere. A
+     * device that does not answer the question counts as alive: nothing is rebuilt on a guess.
+     */
+    fun isAlive(): Boolean = true
 
     /** Release all audio resources. Must be called on Service destroy. */
     fun release()

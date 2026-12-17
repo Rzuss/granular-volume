@@ -1,5 +1,7 @@
 package com.granularvolume.util
 
+import com.granularvolume.audio.QuietFix
+import com.granularvolume.audio.QuietWay
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
@@ -48,12 +50,17 @@ object Prefs {
     private const val KEY_ENDED_NOTICE_POSTED    = "ended_notice_posted"
     // 1.8.0
     private const val KEY_HELD_REMINDER_DONE     = "held_reminder_done"
-    private const val KEY_ENDED_NOTICE_AT        = "ended_notice_at"
     // 1.7.0
     private const val KEY_SESSION_OPEN           = "session_open"
     private const val KEY_SESSION_OPEN_BOOT      = "session_open_boot_count"
     private const val KEY_SESSION_CARRY_UNTIL    = "session_carry_until"
     private const val KEY_NO_EFFECT_TOLD         = "no_effect_told"
+    private const val KEY_QUIET_WAY            = "quiet_way"
+    private const val KEY_QUIET_WAY_FIRST      = "quiet_way_first"
+    private const val KEY_QUIET_LIFT           = "quiet_lift"
+    private const val KEY_QUIET_TRIED          = "quiet_tried"
+    private const val KEY_QUIET_LIFT_WIRELESS  = "quiet_lift_wireless"
+    private const val KEY_QUIET_FIX_DEVICE     = "quiet_fix_device"
     private const val KEY_SUPPORT_CARD_DONE      = "support_card_done"
     private const val KEY_UPDATE_CHECKED_AT      = "update_checked_at"
     private const val KEY_UPDATE_AVAILABLE_FOR   = "update_available_for_vc"
@@ -367,14 +374,6 @@ object Prefs {
         prefs(context).edit { putBoolean(KEY_ENDED_NOTICE_POSTED, true) }
     }
 
-    /** 1.8.1: when the ended notice really went up (0 = never, or posted before 1.8.1). */
-    fun endedNoticeAt(context: Context): Long =
-        prefs(context).getLong(KEY_ENDED_NOTICE_AT, 0L)
-
-    fun setEndedNoticeAt(context: Context, at: Long) {
-        prefs(context).edit { putLong(KEY_ENDED_NOTICE_AT, at) }
-    }
-
     // ── 1.7.0: the session across our own update ────────────────────────────
 
     /**
@@ -443,6 +442,38 @@ object Prefs {
 
     fun setNoEffectTold(context: Context) {
         prefs(context).edit { putBoolean(KEY_NO_EFFECT_TOLD, true) }
+    }
+
+    /**
+     * 1.8.2: what the person told us about the quiet steps on this phone, see [QuietFix].
+     *
+     * Preferences travel to a new phone with Android's backup, and this one must not: it
+     * describes the old phone's hardware. It is stored with the model and ignored on another.
+     */
+    fun quietFix(context: Context): QuietFix {
+        val p = prefs(context)
+        if (p.getString(KEY_QUIET_FIX_DEVICE, null) != android.os.Build.MODEL) return QuietFix()
+        return QuietFix(
+            way = QuietWay.of(p.getString(KEY_QUIET_WAY, null)),
+            lift = p.getInt(KEY_QUIET_LIFT, 0),
+            tried = p.getInt(KEY_QUIET_TRIED, 0),
+            first = QuietWay.of(p.getString(KEY_QUIET_WAY_FIRST, null))
+        )
+    }
+
+    /** Whether the lift of [quietFix] was asked for on Bluetooth: it applies only where it was. */
+    fun isQuietLiftWireless(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_QUIET_LIFT_WIRELESS, false)
+
+    fun setQuietFix(context: Context, fix: QuietFix, wireless: Boolean) {
+        prefs(context).edit {
+            putString(KEY_QUIET_FIX_DEVICE, android.os.Build.MODEL)
+            putString(KEY_QUIET_WAY, fix.way?.key)
+            putString(KEY_QUIET_WAY_FIRST, fix.first?.key)
+            putInt(KEY_QUIET_LIFT, fix.lift)
+            putInt(KEY_QUIET_TRIED, fix.tried)
+            putBoolean(KEY_QUIET_LIFT_WIRELESS, wireless)
+        }
     }
 
     /**

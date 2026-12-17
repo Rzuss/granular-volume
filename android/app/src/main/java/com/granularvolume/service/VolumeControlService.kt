@@ -13,6 +13,7 @@ import android.content.pm.ServiceInfo
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -28,7 +29,9 @@ import com.granularvolume.MainActivity
 import com.granularvolume.R
 import com.granularvolume.InfoSheetActivity
 import com.granularvolume.PaywallActivity
+import com.granularvolume.audio.AnnouncedSessions
 import com.granularvolume.audio.AudioController
+import com.granularvolume.audio.QuietWay
 import com.granularvolume.util.ProAccess
 import com.granularvolume.util.TrialNotices
 import com.granularvolume.audio.FullRangeCoordinator
@@ -221,6 +224,22 @@ class VolumeControlService : Service() {
         }
     }
 
+    /** Whether any app is playing right now, as far as the system tells ordinary apps. */
+    @Volatile
+    private var soundPlaying = false
+
+    /** 1.8.2: sound started. The moment the effect matters, and the moment its output exists. */
+    private val playbackCallback = object : AudioManager.AudioPlaybackCallback() {
+        private var players = 0
+        override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>?) {
+            val now = configs?.size ?: 0
+            val started = now > players
+            players = now
+            soundPlaying = now > 0
+            if (started) coordinator.heal()
+        }
+    }
+
     // 1.4.2: the AudioPlaybackCallback that re-rendered the pill on playback start/stop is
     // gone WITH its reason: the dial no longer flips between media and ring (it always drives
     // media, matching AOSP's own no-playback default), so playback changes affect nothing the
@@ -284,13 +303,16 @@ class VolumeControlService : Service() {
         }
 
         audioController = AudioController(applicationContext)
-        audioController.onEffectState = { available, preferred ->
+        audioController.onEffectState = { way ->
+            ControlLive.effectWay = way?.key ?: ""
             ControlLive.effect = when {
-                !available -> ControlLive.Effect.NONE
-                preferred -> ControlLive.Effect.PREFERRED
+                way == null -> ControlLive.Effect.NONE
+                way == QuietWay.PER_APP -> ControlLive.Effect.PER_APP
+                way.isDynamics -> ControlLive.Effect.PREFERRED
                 else -> ControlLive.Effect.FALLBACK
             }
         }
+        AnnouncedSessions.start(applicationContext)
         // 1.8.0: the dial says it once, the shade and the access sheet for as long as it is true.
         audioController.onEffectControl = { hasControl ->
             mainHandler.post {
@@ -342,6 +364,18 @@ class VolumeControlService : Service() {
                 openPaywall()
             }
         }
+        // 1.8.2: said once, and only after sound was playing and the output was asked again. At
+        // start the answer is often "not yet", and telling people their phone cannot do it while
+        // it is about to would be the wrong thing to be honest about.
+        coordinator.onHealed = {
+            val limited = ControlLive.effect == ControlLive.Effect.PER_APP && Prefs.quietFix(applicationContext).isDefault
+            if (limited && soundPlaying && !Prefs.wasNoEffectTold(applicationContext)) {
+                Prefs.setNoEffectTold(applicationContext)
+                toast(getString(R.string.gv_effect_per_app))
+            }
+        }
+        ControlLive.onSymptom = { symptom -> coordinator.applySymptom(symptom) }
+        ControlLive.onFixReset = { coordinator.resetFix() }
         coordinator.onQuietUnavailable = {
             mainHandler.post {
                 // One short line instead of a bar that would move without the sound moving.
@@ -418,16 +452,8 @@ class VolumeControlService : Service() {
             // constructed). Without this the dial would open showing a step it is not
             // applying, on every single start.
             coordinator.syncZoneToAppliedGain()
-            if (!audioController.isEffectAvailable) {
-                Log.e(tag, "No audio effect available — service will run without audio attenuation")
-                // 1.7.0: say so, once. Until now this was a log line: the dial lit its quiet bars
-                // and the sound never moved, on exactly the devices where nothing can be done.
-                // "Your access" keeps saying it for as long as it stays true.
-                if (!Prefs.wasNoEffectTold(applicationContext)) {
-                    Prefs.setNoEffectTold(applicationContext)
-                    toast(getString(R.string.gv_effect_none))
-                }
-            }
+            // 1.8.2: nothing is said here about a phone that refused the effect. The refusal at
+            // start is often not final, see coordinator.onHealed above.
             // Read the device's volume curve AFTER the effect is up (update semantics:
             // reads only, writes nothing until the user touches the slider).
             coordinator.refreshCurve()
@@ -452,6 +478,7 @@ class VolumeControlService : Service() {
         )
         val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         am.registerAudioDeviceCallback(deviceCallback, mainHandler)
+        am.registerAudioPlaybackCallback(playbackCallback, mainHandler)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && modeListener != null) {
             am.addOnModeChangedListener({ r -> mainHandler.post(r) }, modeListener)
         }
@@ -782,7 +809,9 @@ class VolumeControlService : Service() {
             return
         }
         Log.i(tag, "Key landing on ${if (pending != null) "the refused step" else "the stored place"} (${target}dB)")
-        coordinator.applyQuiet(target)
+        // A step they reached for is asked for, so it is heard even from silence. A place they left
+        // long ago is not: a phone at 0 stays at 0, and the dial reads Muted (1.8.2).
+        coordinator.applyQuiet(target, mayRaise = pending != null)
     }
 
     /**
@@ -828,6 +857,7 @@ class VolumeControlService : Service() {
         runCatching {
             val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
             am.unregisterAudioDeviceCallback(deviceCallback)
+            am.unregisterAudioPlaybackCallback(playbackCallback)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && modeListener != null) {
                 am.removeOnModeChangedListener(modeListener)
             }
@@ -835,6 +865,7 @@ class VolumeControlService : Service() {
         overlayManager.hide()
         coordinator.release()
         audioController.release()
+        AnnouncedSessions.stop(applicationContext)
         serviceScope.cancel()
         // Only a user-intended stop clears the boot-restore flag. A system-initiated
         // destroy (device shutdown, OS kill) leaves it set, so BootReceiver restores

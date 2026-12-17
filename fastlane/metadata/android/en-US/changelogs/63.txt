@@ -1,0 +1,1 @@
+Quiet steps that recover by themselves. If the volume is at zero, a tap on a quiet bar now brings the sound back softly instead of staying silent. If your phone blocks the steps at first, the app tries again when your music starts. Still not right? Open the info button, tap "Quiet steps not right?" and say what you hear: the app tries another way at once.

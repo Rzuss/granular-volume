@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.widget.NestedScrollView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.granularvolume.audio.QuietSymptom
 import com.granularvolume.util.SheetFit
 import com.granularvolume.service.VolumeControlService
 import com.granularvolume.util.AccessState
@@ -324,6 +325,7 @@ class InfoSheetActivity : AppCompatActivity() {
             val effectLine = when (ControlLive.effect) {
                 ControlLive.Effect.NONE -> R.string.gv_effect_none
                 ControlLive.Effect.FALLBACK -> R.string.gv_effect_fallback
+                ControlLive.Effect.PER_APP -> R.string.gv_effect_per_app
                 else -> 0
             }
             if (effectLine != 0) {
@@ -360,6 +362,9 @@ class InfoSheetActivity : AppCompatActivity() {
                 }.apply { gravity = Gravity.CENTER }.topPad(2, fill = true))
             }
         }
+        // 1.8.2: a locked range has no quiet steps to listen to, so there is nothing to ask.
+        if (ControlLive.running && st != AccessState.LOCKED && ControlLive.onSymptom != null) addQuietRepair(root)
+
         // 1.7.6: once the week is over, a direct way to ask, as on the paywall. 1.7.8: during
         // the free week too. 1.7.9: for everyone, buyers and grandfathered users included; a
         // person who paid and hits a problem has the most reason to reach us before the store
@@ -397,6 +402,52 @@ class InfoSheetActivity : AppCompatActivity() {
         return root.inScroller()
     }
 
+    // -- quiet steps that do not sound right (1.8.2) ----------------------------
+
+    private enum class Repair { CLOSED, ASKING, CHANGED, EXHAUSTED }
+    private var repair = Repair.CLOSED
+
+    /**
+     * Phones treat the same effect differently and no app can hear the result. The person can,
+     * so they are asked one question with two answers, and every answer changes something at once.
+     */
+    private fun addQuietRepair(root: LinearLayout) {
+        if (repair == Repair.CLOSED) {
+            root.addView(link(getString(R.string.gv_fix_open)) { repair = Repair.ASKING; rerender() }
+                .apply { gravity = Gravity.CENTER }.topPad(10, fill = true))
+            return
+        }
+        val line = when (repair) {
+            Repair.CHANGED -> R.string.gv_fix_changed
+            Repair.EXHAUSTED -> R.string.gv_fix_exhausted
+            else -> R.string.gv_fix_ask
+        }
+        root.addView(text(getString(line), 13f, colorRes = R.color.gv_text_primary).apply {
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }.topPad(18))
+        if (repair != Repair.EXHAUSTED) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            val half = { LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f) }
+            row.addView(outlined(getString(R.string.gv_fix_silent)) { answer(QuietSymptom.GOES_SILENT) },
+                half().apply { marginEnd = dp(6) })
+            row.addView(outlined(getString(R.string.gv_fix_nothing)) { answer(QuietSymptom.NOTHING_CHANGES) },
+                half().apply { marginStart = dp(6) })
+            root.addView(row.topPad(10, fill = true))
+        }
+        if (!Prefs.quietFix(this).isDefault) {
+            root.addView(link(getString(R.string.gv_fix_reset)) {
+                ControlLive.onFixReset?.invoke()
+                repair = Repair.CLOSED
+                rerender()
+            }.apply { gravity = Gravity.CENTER }.topPad(2, fill = true))
+        }
+    }
+
+    private fun answer(symptom: QuietSymptom) {
+        repair = if (ControlLive.onSymptom?.invoke(symptom) == true) Repair.CHANGED else Repair.EXHAUSTED
+        rerender()
+    }
+
     // -- purchase -------------------------------------------------------------
 
     /**
@@ -431,18 +482,7 @@ class InfoSheetActivity : AppCompatActivity() {
         // One look for both answers: same size, same outline, same text colour. A filled
         // "Support" beside an outlined "Not now" would be the app leaning on the reader, on the
         // one card whose whole point is that nothing is asked of them.
-        fun answer(label: String, onClick: () -> Unit): Button = Button(this).apply {
-            text = label
-            isAllCaps = false
-            setTextColor(ContextCompat.getColor(context, R.color.gv_text_primary))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(4).toFloat()
-                setColor(ContextCompat.getColor(context, R.color.gv_surface))
-                setStroke(dp(1), ContextCompat.getColor(context, R.color.gv_accent_text))
-            }
-            setOnClickListener { onClick() }
-        }
-        row.addView(answer(getString(R.string.gv_paywall_not_now)) {
+        row.addView(outlined(getString(R.string.gv_paywall_not_now)) {
             Prefs.setSupportCardDone(this@InfoSheetActivity)
             rerender()
         }, half().apply { marginEnd = dp(6) })
@@ -455,12 +495,24 @@ class InfoSheetActivity : AppCompatActivity() {
             }
             // Opening Google Play and closing it again without paying is not an answer: the
             // card stays until the reader says "Not now" or pays.
-            row.addView(answer(label) { buy() }.apply {
+            row.addView(outlined(label) { buy() }.apply {
                 isEnabled = !PurchaseFlow.isInFlight()
                 alpha = if (isEnabled) 1f else 0.6f
             }, half().apply { marginStart = dp(6) })
         }
         return row
+    }
+
+    private fun outlined(label: String, onClick: () -> Unit): Button = Button(this).apply {
+        text = label
+        isAllCaps = false
+        setTextColor(ContextCompat.getColor(context, R.color.gv_text_primary))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(4).toFloat()
+            setColor(ContextCompat.getColor(context, R.color.gv_surface))
+            setStroke(dp(1), ContextCompat.getColor(context, R.color.gv_accent_text))
+        }
+        setOnClickListener { onClick() }
     }
 
     // -- update ---------------------------------------------------------------
