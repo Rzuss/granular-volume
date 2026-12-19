@@ -34,6 +34,17 @@ object Prefs {
     private const val KEY_REVIEW_PURCHASE_PENDING = "review_purchase_pending"
     private const val KEY_USE_DAY_COUNT    = "use_day_count"
     private const val KEY_USE_LAST_DAY     = "use_last_day"
+    // 1.8.3: the review card goes to people the quiet steps work for
+    private const val KEY_LAUNCH_DAY_COUNT = "launch_day_count"
+    private const val KEY_LAUNCH_LAST_DAY  = "launch_last_day"
+    private const val KEY_TILE_DAY_COUNT   = "tile_day_count"
+    private const val KEY_TILE_LAST_DAY    = "tile_last_day"
+    private const val KEY_QUIET_TOUCHED    = "quiet_touched"
+    private const val KEY_QUIET_HELD_DAYS  = "quiet_held_days"
+    private const val KEY_QUIET_HELD_LAST_DAY = "quiet_held_last_day"
+    private const val KEY_QUIET_SYMPTOM_MS = "quiet_symptom_ms"
+    private const val KEY_LAST_EFFECT_WAY  = "last_effect_way"
+    private const val KEY_QUIET_CHECK      = "quiet_check"
     private const val KEY_LINE_TOOLTIP_SHOWN = "line_tooltip_shown"
     private const val KEY_TERMS_ACCEPTED_VERSION = "terms_accepted_version"
 
@@ -261,6 +272,85 @@ object Prefs {
     }
 
     fun useDayCount(context: Context): Int = prefs(context).getInt(KEY_USE_DAY_COUNT, 0)
+
+    // ── 1.8.3: the review card is offered to people the quiet steps work for ────────
+
+    private fun recordDay(context: Context, countKey: String, lastKey: String, epochDay: Long): Int {
+        val p = prefs(context)
+        val n = p.getInt(countKey, 0)
+        if (p.getLong(lastKey, -1L) == epochDay) return n
+        p.edit {
+            putLong(lastKey, epochDay)
+            putInt(countKey, n + 1)
+        }
+        return n + 1
+    }
+
+    /**
+     * Distinct calendar days with a return visit to the app. Three visits in one afternoon are
+     * what someone does while trying to make the app work; three days are what someone does who
+     * uses it. [KEY_LAUNCH_COUNT] is left exactly as it was: it is also a prior-use trace for
+     * [hasAnyPriorUse], and nothing that decides access may change with this.
+     */
+    fun recordLaunchDay(context: Context, epochDay: Long): Int =
+        recordDay(context, KEY_LAUNCH_DAY_COUNT, KEY_LAUNCH_LAST_DAY, epochDay)
+
+    /** The same for starts from the Quick Settings tile; [KEY_TILE_ACTIVATIONS] is untouched. */
+    fun recordTileDay(context: Context, epochDay: Long): Int =
+        recordDay(context, KEY_TILE_DAY_COUNT, KEY_TILE_LAST_DAY, epochDay)
+
+    /** The person picked a step below the line at least once on this install. */
+    fun wasQuietTouched(context: Context): Boolean = prefs(context).getBoolean(KEY_QUIET_TOUCHED, false)
+
+    fun setQuietTouched(context: Context) {
+        if (!wasQuietTouched(context)) prefs(context).edit { putBoolean(KEY_QUIET_TOUCHED, true) }
+    }
+
+    /**
+     * Days on which a quiet step was left alone for a while with the control running. Someone
+     * whose steps go silent moves off them at once; someone they work for stays.
+     */
+    fun recordQuietHeldDay(context: Context, epochDay: Long): Int =
+        recordDay(context, KEY_QUIET_HELD_DAYS, KEY_QUIET_HELD_LAST_DAY, epochDay)
+
+    fun quietHeldDayCount(context: Context): Int = prefs(context).getInt(KEY_QUIET_HELD_DAYS, 0)
+
+    /** When the person last said the quiet steps do not sound right (0: never). */
+    fun quietSymptomMs(context: Context): Long = prefs(context).getLong(KEY_QUIET_SYMPTOM_MS, 0L)
+
+    fun setQuietSymptomNow(context: Context) {
+        prefs(context).edit { putLong(KEY_QUIET_SYMPTOM_MS, System.currentTimeMillis()) }
+    }
+
+    /**
+     * The way the quiet steps were attached when the control last said so ("" : none attached,
+     * null: never said). The launcher can reach the review decision before any control runs.
+     */
+    fun lastEffectWay(context: Context): String? = prefs(context).getString(KEY_LAST_EFFECT_WAY, null)
+
+    fun setLastEffectWay(context: Context, key: String) {
+        if (lastEffectWay(context) != key) prefs(context).edit { putString(KEY_LAST_EFFECT_WAY, key) }
+    }
+
+    /**
+     * 1.8.3: the one-time "is it quieter now?" check. Decided once, the first time a control
+     * starts under 1.8.3 or later: only an install that began there is asked. Someone who
+     * updated has been using the app; the question would be a stranger in their evening.
+     */
+    const val QUIET_CHECK_NEVER = 0
+    const val QUIET_CHECK_DUE = 1
+    const val QUIET_CHECK_ASKED = 2
+
+    fun quietCheck(context: Context): Int = prefs(context).getInt(KEY_QUIET_CHECK, -1)
+
+    fun decideQuietCheck(context: Context, freshInstall: Boolean) {
+        if (prefs(context).contains(KEY_QUIET_CHECK)) return
+        prefs(context).edit { putInt(KEY_QUIET_CHECK, if (freshInstall) QUIET_CHECK_DUE else QUIET_CHECK_NEVER) }
+    }
+
+    fun setQuietCheckAsked(context: Context) {
+        prefs(context).edit { putInt(KEY_QUIET_CHECK, QUIET_CHECK_ASKED) }
+    }
 
     /** One-time "drag below the line" tooltip on the first overlay display (full-range spec). */
     fun wasLineTooltipShown(context: Context): Boolean =

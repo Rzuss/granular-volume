@@ -24,6 +24,8 @@ class DynamicsProcessingStrategy(
 
     override var onControlChanged: ((granted: Boolean) -> Unit)? = null
 
+    override fun channelCount(): Int? = runCatching { dp?.channelCount }.getOrNull()
+
     override fun initialize(): Boolean {
         var created: DynamicsProcessing? = null
         return try {

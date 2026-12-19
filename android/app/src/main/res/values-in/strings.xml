@@ -171,6 +171,18 @@
     <string name="gv_fix_changed">Sudah diubah. Ketuk batang di bawah garis dan dengarkan lagi. Jika masih belum pas, jawab sekali lagi.</string>
     <string name="gv_fix_exhausted">Itu semua yang bisa dicoba aplikasi di ponsel ini. Tulis kepada kami di bawah: pesannya sudah memuat apa saja yang dicoba.</string>
     <string name="gv_fix_reset">Kembali ke pengaturan standar</string>
+    <!-- 1.8.3 -->
+    <string name="gv_effect_spatial">Audio spasial sedang aktif, dan di ponsel ini langkah senyap tidak bisa dipasang selama audio spasial aktif. Matikan audio spasial di pengaturan suara atau earphone: langkah senyap lalu kembali dengan sendirinya.</string>
+    <string name="gv_check_title">Apakah suaranya sekarang lebih pelan?</string>
+    <string name="gv_check_body">Anda memilih langkah senyap. Dengarkan sebentar.</string>
+    <string name="gv_check_yes">Ya, lebih pelan</string>
+    <string name="gv_check_no">Tidak</string>
+    <string name="gv_topic_title">Tentang apa?</string>
+    <string name="gv_topic_nothing">Suara tidak menjadi lebih pelan</string>
+    <string name="gv_topic_silent">Suara hilang sama sekali</string>
+    <string name="gv_topic_dial">Kontrol tidak muncul atau berhenti</string>
+    <string name="gv_topic_access">Pembayaran atau akses</string>
+    <string name="gv_topic_other">Hal lain</string>
     <string name="gv_update_ready">Versi yang lebih baru sudah siap.</string>
     <string name="gv_update_cta">Perbarui</string>
     <string name="gv_info_cta_support">Dukung aplikasi ini di Google Play</string>

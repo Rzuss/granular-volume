@@ -174,6 +174,9 @@ class AudioController(private val context: Context) {
         return false
     }
 
+    /** 1.8.3: the channel count the attached effect reports, null when it has none to report. */
+    fun channelCount(): Int? = strategy?.channelCount()
+
     /** 1.8.2: whether the attached effect still exists. No effect at all is not "alive". */
     @Synchronized
     fun isEffectAlive(): Boolean = strategy?.isAlive() ?: false

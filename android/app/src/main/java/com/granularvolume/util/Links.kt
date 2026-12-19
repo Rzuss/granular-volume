@@ -31,11 +31,15 @@ object Links {
      * attached, the three facts every answer begins with. It is plain text in the person's own
      * draft, visible and editable before they choose to send it.
      */
-    fun writeToUs(context: Context) {
+    fun writeToUs(context: Context, topic: SupportTopic? = null) {
         val version = runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
         }.getOrNull() ?: ""
-        val subject = context.getString(com.granularvolume.R.string.gv_write_subject, version)
+        // 1.8.3: the subject says what the message is about, in the person's own words from the
+        // list they chose from. Messages had arrived with nothing but the device lines; a
+        // subject cannot be left empty by accident.
+        val subject = if (topic == null) context.getString(com.granularvolume.R.string.gv_write_subject, version)
+        else "Quiet Dial $version: ${context.getString(topic.label)}"
         val path = when (ControlLive.effect) {
             ControlLive.Effect.NONE -> "none"
             ControlLive.Effect.UNKNOWN -> "not running"
@@ -43,7 +47,9 @@ object Links {
             else -> ControlLive.effectWay
         } + Prefs.quietFix(context).let { fix ->
             if (fix.tried == 0) "" else " (tried ${fix.tried}, floor +${fix.lift})"
-        }
+        } + supportFacts(context, topic)
+        // Fixed technical words, nothing personal: the same line the person sees in the draft.
+        android.util.Log.i("GranularVolume", "write to us: quiet steps $path")
         val body = context.getString(
             com.granularvolume.R.string.gv_write_body,
             "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}",
@@ -63,6 +69,21 @@ object Links {
                 android.widget.Toast.LENGTH_LONG
             ).show()
         }
+    }
+
+    /**
+     * 1.8.3: spatial audio, the effect's own channel count and the chosen subject, in fixed
+     * English words after the way in use. A Nothing Phone refused the quiet steps only while
+     * spatial audio was on, and nothing in the message said so.
+     */
+    private fun supportFacts(context: Context, topic: SupportTopic?): String {
+        val spatial = ControlLive.spatial.ifEmpty {
+            com.granularvolume.audio.SpatialAudio.state(context).key
+        }
+        val channels = ControlLive.effectChannels
+        return ", spatial $spatial" +
+            (if (channels > 0) ", $channels ch" else "") +
+            (if (topic != null) ", about ${topic.key}" else "")
     }
 
     fun open(context: Context, url: String) {

@@ -1,0 +1,1 @@
+Help comes sooner when the quiet steps do not sound right. On a new install the app asks once whether the sound got quieter, and "No" opens the fix right there. If the quiet steps cannot attach while spatial audio is on, the app now says so, and it checks them again when you switch spatial audio. "Write to us" starts with a short list, so your message says what it is about.

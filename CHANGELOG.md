@@ -2,6 +2,32 @@
 
 All notable changes to Quiet Dial (Volume Control: Quiet Dial on Google Play, an app by Granular Volume) are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 1.8.3 (versionCode 64)
+
+Spatial audio, and help that arrives before a person gives up.
+
+### Added
+- "Is the sound quieter now?": asked once, on an install that began with this version, the first time a quiet
+  step is chosen while sound is playing. "Yes" changes nothing. "No" opens the two-answer repair of 1.8.2 on the
+  spot, where until now it sat behind a link on the info sheet. Someone who updated is never asked.
+- Spatial audio is read from Android (12L and later). When it is switched on or off, or becomes usable or unusable
+  on the output in use, the effect is looked at: an effect that is gone is rebuilt, a lesser way in use is asked to
+  step up, and an effect that works is left exactly as it is. A burst of changes is read once.
+- When the quiet steps could not attach and Android reports spatial audio as on, the info sheet says that, and what
+  to try, instead of the general line.
+- "Write to us" asks what the message is about first (five lines). The choice becomes the subject, and the message
+  also names spatial audio and the channel count the effect reports.
+
+### Changed
+- Google Play's rating card is offered only where the quiet steps are known to work, from what the app itself
+  measures: the effect is attached on the output and held by this app, no fault was reported in the last thirty
+  days, and a quiet step, once tried, was left alone for a while with sound playing. Nobody is asked a question
+  first. Return visits and tile starts are counted in separate days, as dial use already was.
+
+### Not changed
+- The effect is still created for two channels. Android's own DynamicsProcessing constructor replaces that number
+  with the output's real channel count, so there was nothing to fix there; the count is now reported, not set.
+
 ## 1.8.2 (versionCode 63)
 
 Quiet steps on phones where they went silent, did nothing, or were refused.

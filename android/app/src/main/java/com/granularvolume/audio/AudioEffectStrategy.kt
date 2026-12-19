@@ -37,6 +37,13 @@ interface AudioEffectStrategy {
      */
     fun isAlive(): Boolean = true
 
+    /**
+     * 1.8.3: how many channels the effect itself says it works on, for the support message.
+     * Android builds the effect for the output's real channel count whatever was asked for, so
+     * this is a reading, not a setting. Null where the effect has no such number.
+     */
+    fun channelCount(): Int? = null
+
     /** Release all audio resources. Must be called on Service destroy. */
     fun release()
 
