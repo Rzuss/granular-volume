@@ -31,6 +31,8 @@ import com.granularvolume.InfoSheetActivity
 import com.granularvolume.PaywallActivity
 import com.granularvolume.audio.AnnouncedSessions
 import com.granularvolume.audio.AudioController
+import com.granularvolume.audio.EffectProbe
+import com.granularvolume.audio.SpatialAudio
 import com.granularvolume.audio.QuietWay
 import com.granularvolume.util.ProAccess
 import com.granularvolume.util.TrialNotices
@@ -119,6 +121,12 @@ class VolumeControlService : Service() {
         private const val MIDWEEK_NUDGE_DAYS_LEFT = 3
         /** 1.7.8: how long the dial must be left alone before a touch-triggered sheet opens. */
         private const val NUDGE_IDLE_MS = 2500L
+        /** 1.8.3: a burst of spatial audio changes is read once, this long after the last one. */
+        private const val SPATIAL_SETTLE_MS = 1500L
+        /** 1.8.3: how long a quiet step is left alone, with sound playing, to count as held. */
+        private const val QUIET_HELD_MS = 10 * 60_000L
+        /** 1.8.3: the one-time quiet check belongs to the first days of an install. */
+        private const val QUIET_CHECK_WINDOW_MS = 7L * 24 * 60 * 60 * 1000
 
         /** How long after the dial is up the billing warm-up may start (1.6.0). */
         private const val BILLING_PREFETCH_DELAY_MS = 1500L
@@ -236,8 +244,111 @@ class VolumeControlService : Service() {
             val started = now > players
             players = now
             soundPlaying = now > 0
-            if (started) coordinator.heal()
+            if (started) {
+                // 1.8.3: read here too, so the answer is fresh wherever Android tells no listener.
+                ControlLive.spatial = SpatialAudio.state(applicationContext).key
+                coordinator.heal()
+                if (quietHeldArmed) heardAtStep = true else armQuietHeld()
+            }
         }
+    }
+
+    // ── 1.8.3: spatial audio ────────────────────────────────────────
+    private var stopSpatialWatch: (() -> Unit)? = null
+
+    /**
+     * Spatial audio was switched, or became usable or unusable on this output. Android may move
+     * the music to a different output then, and an effect that sat on the old one is left with
+     * nothing to work on.
+     *
+     * The effect is LOOKED AT, never rebuilt on suspicion: [FullRangeCoordinator.heal] rebuilds
+     * only an effect that is gone, and asks for a better way only when a lesser one is in use.
+     * For someone whose quiet steps work with spatial audio, this does nothing at all. A burst of
+     * changes (earphones connecting) is waited out and read once.
+     */
+    private val spatialSettled = Runnable {
+        val now = SpatialAudio.state(applicationContext).key
+        if (now == ControlLive.spatial) return@Runnable
+        Log.i(tag, "Spatial audio: ${ControlLive.spatial} -> $now, checking the effect")
+        ControlLive.spatial = now
+        coordinator.heal()
+    }
+
+    private fun onSpatialMayHaveChanged() {
+        mainHandler.removeCallbacks(spatialSettled)
+        mainHandler.postDelayed(spatialSettled, SPATIAL_SETTLE_MS)
+    }
+
+    // ── 1.8.3: a quiet step that was left alone ─────────────────────
+    private var quietHeldArmed = false
+
+    /** Sound played at the quiet step the open window is watching. */
+    private var heardAtStep = false
+
+    /**
+     * A quiet step, sound heard at it, and nobody touched the dial for a while afterwards: the
+     * one thing the app can measure that tells "it works for me" from "it went silent, I moved
+     * off at once". Read by [QuietHealth] before the review card is offered.
+     *
+     * A window opens when the level changes, or when sound starts with no window open, and any
+     * level change opens a new one. A window that heard nothing counts for nothing.
+     */
+    private val quietHeld = Runnable {
+        quietHeldArmed = false
+        if (heardAtStep && coordinator.inQuietZone() && !coordinator.isMuted && sessionUnlocked) {
+            val days = Prefs.recordQuietHeldDay(applicationContext, java.time.LocalDate.now().toEpochDay())
+            Log.i(tag, "Quiet step held (days=$days)")
+        }
+    }
+
+    private fun armQuietHeld() {
+        mainHandler.removeCallbacks(quietHeld)
+        quietHeldArmed = coordinator.inQuietZone() && !coordinator.isMuted
+        heardAtStep = soundPlaying
+        if (quietHeldArmed) {
+            val wait = EffectProbe.pretend(applicationContext, "held_ms")?.toLongOrNull() ?: QUIET_HELD_MS
+            mainHandler.postDelayed(quietHeld, wait)
+        }
+    }
+
+    /**
+     * 1.8.3: "is it quieter now?", once, to someone who installed the app as 1.8.3 or later and
+     * has just picked a quiet step with sound playing. Never to anyone who updated: they have
+     * been using the app, and a question out of nowhere is exactly what this release is against.
+     * "Yes" changes nothing. "No" leads straight to the two-answer repair that until now sat
+     * behind a link on the info sheet, where the people who needed it did not find it.
+     */
+    private fun maybeQuietCheck() {
+        val ctx = applicationContext
+        if (Prefs.quietCheck(ctx) != Prefs.QUIET_CHECK_DUE) return
+        // Read only: gesturesOpen() opens the session latch, and a question must never do that.
+        val open = sessionUnlocked && ProAccess.isPro(ctx)
+        if (!soundPlaying || !coordinator.inQuietZone() || coordinator.isMuted || !open) return
+        Prefs.setQuietCheckAsked(ctx)
+        if (System.currentTimeMillis() - installedAtMs() > QUIET_CHECK_WINDOW_MS) return
+        Log.i(tag, "Quiet check: asking once")
+        try {
+            startActivity(
+                Intent(ctx, InfoSheetActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(InfoSheetActivity.EXTRA_QUIET_CHECK, true)
+            )
+        } catch (e: RuntimeException) {
+            Log.w(tag, "Could not open the quiet check: ${e.message}")
+        }
+    }
+
+    private fun installedAtMs(): Long = runCatching {
+        packageManager.getPackageInfo(packageName, 0).firstInstallTime
+    }.getOrDefault(0L)
+
+    /** True for an install that has never been updated: first install and last update coincide. */
+    private fun isFreshInstall(): Boolean {
+        EffectProbe.pretend(applicationContext, "fresh")?.let { return it == "true" }
+        return runCatching {
+            val info = packageManager.getPackageInfo(packageName, 0)
+            info.firstInstallTime == info.lastUpdateTime
+        }.getOrDefault(false)
     }
 
     // 1.4.2: the AudioPlaybackCallback that re-rendered the pill on playback start/stop is
@@ -269,7 +380,7 @@ class VolumeControlService : Service() {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     /** 1.7.8: the touch-triggered day-5 / last-day sheet, run once the dial is idle. */
-    private val idleNudge = Runnable { maybeLastDayNudge() }
+    private val idleNudge = Runnable { if (!maybeLastDayNudge()) maybeQuietCheck() }
 
     override fun onCreate() {
         super.onCreate()
@@ -305,6 +416,9 @@ class VolumeControlService : Service() {
         audioController = AudioController(applicationContext)
         audioController.onEffectState = { way ->
             ControlLive.effectWay = way?.key ?: ""
+            ControlLive.effectChannels = audioController.channelCount() ?: 0
+            // 1.8.3: remembered, because the launcher can reach the review decision with no control running.
+            Prefs.setLastEffectWay(applicationContext, way?.key ?: "")
             ControlLive.effect = when {
                 way == null -> ControlLive.Effect.NONE
                 way == QuietWay.PER_APP -> ControlLive.Effect.PER_APP
@@ -369,9 +483,13 @@ class VolumeControlService : Service() {
         // it is about to would be the wrong thing to be honest about.
         coordinator.onHealed = {
             val limited = ControlLive.effect == ControlLive.Effect.PER_APP && Prefs.quietFix(applicationContext).isDefault
-            if (limited && soundPlaying && !Prefs.wasNoEffectTold(applicationContext)) {
+            // 1.8.3: with spatial audio on, that is the thing to say, and it is also said when
+            // nothing attached at all.
+            val spatialOn = ControlLive.spatial == SpatialAudio.State.ON.key
+            val refused = limited || (spatialOn && ControlLive.effect == ControlLive.Effect.NONE)
+            if (refused && soundPlaying && !Prefs.wasNoEffectTold(applicationContext)) {
                 Prefs.setNoEffectTold(applicationContext)
-                toast(getString(R.string.gv_effect_per_app))
+                toast(getString(if (spatialOn) R.string.gv_effect_spatial else R.string.gv_effect_per_app))
             }
         }
         ControlLive.onSymptom = { symptom -> coordinator.applySymptom(symptom) }
@@ -418,6 +536,9 @@ class VolumeControlService : Service() {
         overlayManager.onEngaged = {
             // 1.7.6: a day with a level change counts toward the dial-only review moment.
             Prefs.recordUseDay(applicationContext, java.time.LocalDate.now().toEpochDay())
+            // 1.8.3: the two facts the review decision reads about the quiet steps.
+            if (coordinator.inQuietZone() && sessionUnlocked) Prefs.setQuietTouched(applicationContext)
+            armQuietHeld()
             // 1.7.8: not in the middle of a touch. The sheet waits until the dial has been left
             // alone for a moment; every further press restarts the wait.
             mainHandler.removeCallbacks(idleNudge)
@@ -479,6 +600,13 @@ class VolumeControlService : Service() {
         val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         am.registerAudioDeviceCallback(deviceCallback, mainHandler)
         am.registerAudioPlaybackCallback(playbackCallback, mainHandler)
+        // 1.8.3
+        ControlLive.spatial = SpatialAudio.state(applicationContext).key
+        ControlLive.onSpatialChange = { mainHandler.post { onSpatialMayHaveChanged() } }
+        stopSpatialWatch = SpatialAudio.watch(applicationContext, { r -> mainHandler.post(r) }) {
+            onSpatialMayHaveChanged()
+        }
+        Prefs.decideQuietCheck(applicationContext, isFreshInstall())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && modeListener != null) {
             am.addOnModeChangedListener({ r -> mainHandler.post(r) }, modeListener)
         }
@@ -850,6 +978,10 @@ class VolumeControlService : Service() {
     override fun onDestroy() {
         Log.i(tag, "Service stopping (userRequested=$stopRequestedByUser)")
         mainHandler.removeCallbacks(idleNudge)
+        mainHandler.removeCallbacks(spatialSettled)
+        mainHandler.removeCallbacks(quietHeld)
+        stopSpatialWatch?.invoke()
+        stopSpatialWatch = null
         ControlLive.reset()
         if (noOverlayPermission) { super.onDestroy(); return }
         runCatching { unregisterReceiver(volumeChangeReceiver) }

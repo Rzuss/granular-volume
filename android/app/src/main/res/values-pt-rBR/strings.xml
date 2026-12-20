@@ -173,6 +173,18 @@
     <string name="gv_fix_changed">Alterado. Toque em uma barra abaixo da linha e escute de novo. Se ainda não estiver certo, responda mais uma vez.</string>
     <string name="gv_fix_exhausted">Isso é tudo o que o app pode tentar neste celular. Escreva para nós abaixo: a mensagem já diz o que foi tentado.</string>
     <string name="gv_fix_reset">Voltar ao ajuste padrão</string>
+    <!-- 1.8.3 -->
+    <string name="gv_effect_spatial">O áudio espacial está ativado, e neste celular os passos silenciosos não puderam ser aplicados enquanto ele está ativado. Desative o áudio espacial nos ajustes de som ou dos fones: os passos silenciosos então voltam sozinhos.</string>
+    <string name="gv_check_title">O som está mais baixo agora?</string>
+    <string name="gv_check_body">Você escolheu um passo silencioso. Escute por um momento.</string>
+    <string name="gv_check_yes">Sim, mais baixo</string>
+    <string name="gv_check_no">Não</string>
+    <string name="gv_topic_title">Sobre o que é?</string>
+    <string name="gv_topic_nothing">O som não fica mais baixo</string>
+    <string name="gv_topic_silent">O som fica em silêncio</string>
+    <string name="gv_topic_dial">O controle não aparece ou para</string>
+    <string name="gv_topic_access">Pagamento ou acesso</string>
+    <string name="gv_topic_other">Outra coisa</string>
     <string name="gv_update_ready">Uma versão mais nova está pronta.</string>
     <string name="gv_update_cta">Atualizar</string>
     <string name="gv_info_cta_support">Apoiar este app no Google Play</string>

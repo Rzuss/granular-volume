@@ -48,6 +48,21 @@ object ControlLive {
     @Volatile
     var effectTaken = false
 
+    /** 1.8.3: the channel count the attached effect reports (0: none attached, or it has none). */
+    @Volatile
+    var effectChannels = 0
+
+    /**
+     * 1.8.3: what Android says about spatial audio, as a [com.granularvolume.audio.SpatialAudio.State]
+     * key ("" until a control has read it). Read by the sheets and the support message.
+     */
+    @Volatile
+    var spatial = ""
+
+    /** 1.8.3: the running control's "spatial audio may have changed, look after the effect". */
+    @Volatile
+    var onSpatialChange: (() -> Unit)? = null
+
     /**
      * 1.8.0: Google's review card may not have anything drawn over or around it. Whoever shows the
      * card says so here, true before and false after; the running service hides the dial meanwhile.
@@ -61,6 +76,9 @@ object ControlLive {
         effect = Effect.UNKNOWN
         effectTaken = false
         effectWay = ""
+        effectChannels = 0
+        spatial = ""
+        onSpatialChange = null
         onSymptom = null
         onFixReset = null
         onReviewCard = null

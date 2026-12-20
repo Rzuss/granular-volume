@@ -177,6 +177,18 @@
     <string name="gv_fix_changed">Zmieniono. Dotknij paska pod linią i posłuchaj jeszcze raz. Jeśli nadal coś jest nie tak, odpowiedz ponownie.</string>
     <string name="gv_fix_exhausted">To wszystko, co aplikacja może wypróbować na tym telefonie. Napisz do nas poniżej: wiadomość zawiera już listę prób.</string>
     <string name="gv_fix_reset">Wróć do ustawienia standardowego</string>
+    <!-- 1.8.3 -->
+    <string name="gv_effect_spatial">Dźwięk przestrzenny jest włączony, a na tym telefonie cichych stopni nie udało się wtedy zastosować. Wyłącz dźwięk przestrzenny w ustawieniach dźwięku lub słuchawek: ciche stopnie wrócą wtedy same.</string>
+    <string name="gv_check_title">Czy dźwięk jest teraz cichszy?</string>
+    <string name="gv_check_body">Wybrano cichy stopień. Posłuchaj przez chwilę.</string>
+    <string name="gv_check_yes">Tak, cichszy</string>
+    <string name="gv_check_no">Nie</string>
+    <string name="gv_topic_title">Czego dotyczy wiadomość?</string>
+    <string name="gv_topic_nothing">Dźwięk nie robi się cichszy</string>
+    <string name="gv_topic_silent">Dźwięk całkiem znika</string>
+    <string name="gv_topic_dial">Regulator się nie pojawia albo znika</string>
+    <string name="gv_topic_access">Płatność lub dostęp</string>
+    <string name="gv_topic_other">Coś innego</string>
     <string name="gv_update_ready">Nowsza wersja jest gotowa.</string>
     <string name="gv_update_cta">Aktualizuj</string>
     <string name="gv_info_cta_support">Wesprzyj tę aplikację w Google Play</string>

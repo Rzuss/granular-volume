@@ -153,6 +153,18 @@
     <string name="gv_fix_changed">Changed. Tap a bar below the line and listen again. If it is still not right, answer once more.</string>
     <string name="gv_fix_exhausted">That was everything the app can try on this phone. Write to us below: the message already says what was tried.</string>
     <string name="gv_fix_reset">Back to the standard setting</string>
+    <!-- 1.8.3 -->
+    <string name="gv_effect_spatial">Spatial audio is on, and on this phone the quiet steps could not attach while it is on. Turn spatial audio off in your sound or earphone settings: the quiet steps then come back on their own.</string>
+    <string name="gv_check_title">Is the sound quieter now?</string>
+    <string name="gv_check_body">You picked a quiet step. Listen for a moment.</string>
+    <string name="gv_check_yes">Yes, quieter</string>
+    <string name="gv_check_no">No</string>
+    <string name="gv_topic_title">What is it about?</string>
+    <string name="gv_topic_nothing">The sound does not get quieter</string>
+    <string name="gv_topic_silent">The sound goes silent</string>
+    <string name="gv_topic_dial">The dial does not appear or stops</string>
+    <string name="gv_topic_access">Payment or access</string>
+    <string name="gv_topic_other">Something else</string>
     <!-- 1.7.0: a newer version exists in the store. A row here and a dot on the dial\'s info button. -->
     <string name="gv_update_ready">A newer version is ready.</string>
     <string name="gv_update_cta">Update</string>

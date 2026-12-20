@@ -33,6 +33,11 @@ import com.granularvolume.ReviewActivity
  * purchase itself when that is at least [REASK_AFTER_PURCHASE_MS] after the trial ask, otherwise
  * at the next calm moment (a parked dial, a return visit, the tile) once that gap has passed.
  *
+ * 1.8.3: and only for someone the quiet steps work for, as far as the app can measure it (see
+ * [QuietHealth]). Until then "use" was counted and "working" was never looked at, and what was
+ * counted is what a person does while trying to make the app work: three visits to the app, four
+ * starts from the tile. The first three paths now count separate days instead, like the fourth.
+ *
  * Google's own quota then decides whether a card is actually shown; this class only decides
  * whether it is a reasonable moment to ask. Nothing here asks the person a question first, and no
  * button calls the flow: both are against Google's guidelines for this API.
@@ -53,6 +58,9 @@ object ReviewHelper {
 
     /** Separate days with a level change on the dial before the dial path may ask. */
     private const val MIN_USE_DAYS_BEFORE_ASK = 3
+
+    /** 1.8.3: separate days with a return visit, or with a start from the tile. */
+    private const val MIN_VISIT_DAYS_BEFORE_ASK = 3
 
     /** Never more than this many review flows per install. */
     private const val MAX_ASKS = 2
@@ -104,6 +112,11 @@ object ReviewHelper {
      */
     private fun canAskNow(context: Context): Boolean {
         if (!isFairMomentToAsk(context)) return false
+        // 1.8.3: measured facts only. Nobody is asked anything first.
+        if (!QuietHealth.fairToAsk(context)) {
+            Log.i(TAG, "Review held: the quiet steps are not known to work here")
+            return false
+        }
         val asks = Prefs.reviewAskCount(context)
         if (asks == 0) return true
         if (asks >= MAX_ASKS || !ownsFullApp(context)) return false
@@ -122,7 +135,8 @@ object ReviewHelper {
         // traces the grandfather decision reads, so it must keep rising even when we choose
         // not to ask.
         val launches = Prefs.incrementAndGetLaunchCount(activity)
-        if (launches < MIN_LAUNCHES_BEFORE_ASK || !canAskNow(activity)) {
+        val days = Prefs.recordLaunchDay(activity, today())
+        if (launches < MIN_LAUNCHES_BEFORE_ASK || days < MIN_VISIT_DAYS_BEFORE_ASK || !canAskNow(activity)) {
             onDone()
             return
         }
@@ -142,7 +156,8 @@ object ReviewHelper {
         // Same rule as the activity path: count the activation regardless (it is a prior-use
         // trace), but never turn it into a prompt at a moment the person is being locked out.
         val activations = Prefs.incrementAndGetTileActivations(context)
-        if (activations < MIN_TILE_ACTIVATIONS_BEFORE_ASK) return null
+        val days = Prefs.recordTileDay(context, today())
+        if (activations < MIN_TILE_ACTIVATIONS_BEFORE_ASK || days < MIN_VISIT_DAYS_BEFORE_ASK) return null
         if (!canAskNow(context)) return null
         return reviewActivityIntent(context)
     }
@@ -189,6 +204,8 @@ object ReviewHelper {
             Log.i(TAG, "Review owed for a purchase")
         }
     }
+
+    private fun today(): Long = java.time.LocalDate.now().toEpochDay()
 
     private fun reviewActivityIntent(context: Context): Intent =
         Intent(context, ReviewActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

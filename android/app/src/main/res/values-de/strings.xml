@@ -173,6 +173,18 @@
     <string name="gv_fix_changed">Geändert. Tippe auf einen Balken unter der Linie und höre noch einmal hin. Wenn es noch nicht stimmt, antworte erneut.</string>
     <string name="gv_fix_exhausted">Das war alles, was die App auf diesem Handy versuchen kann. Schreib uns unten: In der Nachricht steht bereits, was versucht wurde.</string>
     <string name="gv_fix_reset">Zurück zur Standardeinstellung</string>
+    <!-- 1.8.3 -->
+    <string name="gv_effect_spatial">Raumklang ist eingeschaltet, und auf diesem Handy ließen sich die leisen Stufen dabei nicht anwenden. Schalte den Raumklang in den Ton- oder Kopfhörereinstellungen aus: Die leisen Stufen kommen dann von selbst zurück.</string>
+    <string name="gv_check_title">Ist der Ton jetzt leiser?</string>
+    <string name="gv_check_body">Du hast eine leise Stufe gewählt. Höre einen Moment hin.</string>
+    <string name="gv_check_yes">Ja, leiser</string>
+    <string name="gv_check_no">Nein</string>
+    <string name="gv_topic_title">Worum geht es?</string>
+    <string name="gv_topic_nothing">Der Ton wird nicht leiser</string>
+    <string name="gv_topic_silent">Der Ton wird stumm</string>
+    <string name="gv_topic_dial">Der Regler erscheint nicht oder verschwindet</string>
+    <string name="gv_topic_access">Zahlung oder Zugang</string>
+    <string name="gv_topic_other">Etwas anderes</string>
     <string name="gv_update_ready">Eine neuere Version ist bereit.</string>
     <string name="gv_update_cta">Aktualisieren</string>
     <string name="gv_info_cta_support">Diese App auf Google Play unterstützen</string>

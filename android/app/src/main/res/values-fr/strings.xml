@@ -173,6 +173,18 @@
     <string name="gv_fix_changed">Modifié. Touchez une barre sous la ligne et écoutez à nouveau. Si ce n\'est toujours pas bon, répondez encore une fois.</string>
     <string name="gv_fix_exhausted">C\'est tout ce que l\'appli peut essayer sur ce téléphone. Écrivez-nous ci-dessous : le message indique déjà ce qui a été essayé.</string>
     <string name="gv_fix_reset">Revenir au réglage standard</string>
+    <!-- 1.8.3 -->
+    <string name="gv_effect_spatial">Le son spatial est activé, et sur ce téléphone les crans silencieux n\'ont pas pu s\'appliquer tant qu\'il l\'est. Désactivez le son spatial dans les réglages du son ou des écouteurs : les crans silencieux reviennent alors d\'eux-mêmes.</string>
+    <string name="gv_check_title">Le son est-il plus bas maintenant ?</string>
+    <string name="gv_check_body">Vous avez choisi un cran silencieux. Écoutez un instant.</string>
+    <string name="gv_check_yes">Oui, plus bas</string>
+    <string name="gv_check_no">Non</string>
+    <string name="gv_topic_title">De quoi s\'agit-il ?</string>
+    <string name="gv_topic_nothing">Le son ne baisse pas</string>
+    <string name="gv_topic_silent">Le son se coupe</string>
+    <string name="gv_topic_dial">Le curseur n\'apparaît pas ou s\'arrête</string>
+    <string name="gv_topic_access">Paiement ou accès</string>
+    <string name="gv_topic_other">Autre chose</string>
     <string name="gv_update_ready">Une nouvelle version est prête.</string>
     <string name="gv_update_cta">Mettre à jour</string>
     <string name="gv_info_cta_support">Soutenir cette appli sur Google Play</string>

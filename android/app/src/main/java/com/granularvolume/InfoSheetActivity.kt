@@ -1,6 +1,7 @@
 package com.granularvolume
 
 import android.content.Intent
+import android.util.Log
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -19,6 +20,8 @@ import androidx.core.widget.NestedScrollView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.granularvolume.audio.QuietSymptom
+import com.granularvolume.audio.SpatialAudio
+import com.granularvolume.util.SupportForm
 import com.granularvolume.util.SheetFit
 import com.granularvolume.service.VolumeControlService
 import com.granularvolume.util.AccessState
@@ -68,8 +71,28 @@ class InfoSheetActivity : AppCompatActivity() {
     /** Everything the last render depended on; a re-check redraws only when this changes. */
     private var lastSignature: String? = null
 
+    /**
+     * 1.8.3: opened by the control as the one-time "is it quieter now?" check. The sheet then
+     * shows that question and nothing else, see [buildQuietCheck].
+     */
+    private var quietCheck = false
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        // Whoever asked last decides what the sheet is: the check, or "Your access" (a tap on
+        // the notification while the check is up must get the access sheet it asked for).
+        val asked = intent.getBooleanExtra(EXTRA_QUIET_CHECK, false)
+        if (asked != quietCheck) {
+            quietCheck = asked
+            checkAnsweredNo = false
+            rerender()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        quietCheck = intent.getBooleanExtra(EXTRA_QUIET_CHECK, false)
         // The sheet can be the first entry point of the process (a tap on a notice).
         ProAccess.evaluateGrandfather(this)
         dialog = BottomSheetDialog(this, R.style.ThemeOverlay_GranularVolume_Sheet).apply {
@@ -178,7 +201,8 @@ class InfoSheetActivity : AppCompatActivity() {
 
     private fun signature(): String =
         "${AccessState.of(this)}|${ProAccess.hasPaidUnlock(this)}|${Entitlement.isPurchasePending(this)}|" +
-            "${UpdateCheck.isKnownAvailable(this)}|${ControlLive.effect}|${Prefs.wasSupportCardDone(this)}"
+            "${UpdateCheck.isKnownAvailable(this)}|${ControlLive.effect}|${Prefs.wasSupportCardDone(this)}|" +
+            ControlLive.spatial
 
     /** After an in-app purchase or restore: the service was already told by PurchaseFlow; just re-render. */
     private fun rerender() {
@@ -259,6 +283,7 @@ class InfoSheetActivity : AppCompatActivity() {
         val st = AccessState.of(this)
         lastState = st
         lastSignature = signature()
+        if (quietCheck) return buildQuietCheck()
         val paid = ProAccess.hasPaidUnlock(this)
         val pending = Entitlement.isPurchasePending(this)
         val root = LinearLayout(this).apply {
@@ -322,10 +347,16 @@ class InfoSheetActivity : AppCompatActivity() {
         // 1.7.0: when the device is the reason the quiet steps do nothing, say so, here, for as
         // long as it is true. Only a running control knows; a stopped one says nothing.
         if (ControlLive.running) {
+            // 1.8.3: with spatial audio on, that is the likely reason and the thing to try, so it
+            // is what the line says. Only where Android itself reports spatial audio as on, and
+            // never over a way the person chose in the repair below.
+            val spatialOn = ControlLive.spatial == SpatialAudio.State.ON.key
             val effectLine = when (ControlLive.effect) {
-                ControlLive.Effect.NONE -> R.string.gv_effect_none
+                ControlLive.Effect.NONE -> if (spatialOn) R.string.gv_effect_spatial else R.string.gv_effect_none
                 ControlLive.Effect.FALLBACK -> R.string.gv_effect_fallback
-                ControlLive.Effect.PER_APP -> R.string.gv_effect_per_app
+                ControlLive.Effect.PER_APP ->
+                    if (spatialOn && Prefs.quietFix(this).isDefault) R.string.gv_effect_spatial
+                    else R.string.gv_effect_per_app
                 else -> 0
             }
             if (effectLine != 0) {
@@ -370,11 +401,7 @@ class InfoSheetActivity : AppCompatActivity() {
         // person who paid and hits a problem has the most reason to reach us before the store
         // is the only place left to say it. Only the F-Droid build, which has no mail route
         // promised anywhere, keeps the sheet as it was.
-        if (st != AccessState.FREE_BUILD) {
-            root.addView(link(getString(R.string.gv_write_to_us)) {
-                leaveForLink(); Links.writeToUs(this)
-            }.apply { gravity = Gravity.CENTER }.topPad(if (offers) 0 else 10, fill = true))
-        }
+        if (st != AccessState.FREE_BUILD) addWriteToUs(root, if (offers) 0 else 10)
 
         // The restore note must describe the reader's OWN restore. A grandfathered user
         // never bought a key, so "install the key again, it is never charged twice" would
@@ -399,6 +426,61 @@ class InfoSheetActivity : AppCompatActivity() {
         }
 
         root.addView(linksBlock().topPad(14, fill = true))
+        return root.inScroller()
+    }
+
+    // -- write to us (1.8.3: with a subject picked from a list) -----------------
+
+    private var writing = false
+
+    private fun addWriteToUs(root: LinearLayout, topDp: Int) {
+        if (writing) {
+            root.addView(SupportForm.block(this) { writing = false; leaveForLink() }.topPad(topDp, fill = true))
+        } else {
+            root.addView(link(getString(R.string.gv_write_to_us)) { writing = true; rerender() }
+                .apply { gravity = Gravity.CENTER }.topPad(topDp, fill = true))
+        }
+    }
+
+    // -- "is it quieter now?" (1.8.3) --------------------------------------------
+
+    private var checkAnsweredNo = false
+
+    /**
+     * One question, asked once, by the control (see VolumeControlService.maybeQuietCheck). "Yes"
+     * closes the sheet and nothing else happens. "No" is a fault reported: it is remembered as
+     * one, and the two-answer repair opens right here.
+     */
+    private fun buildQuietCheck(): View {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(ContextCompat.getColor(context, R.color.gv_surface))
+            val p = dp(24)
+            setPadding(p, p, p, dp(28))
+        }
+        if (!checkAnsweredNo) {
+            root.addView(text(getString(R.string.gv_check_title), 19f, bold = true, colorRes = R.color.gv_text_primary))
+            root.addView(text(getString(R.string.gv_check_body), 13f, colorRes = R.color.gv_text_secondary).topPad(8))
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            val half = { LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f) }
+            row.addView(outlined(getString(R.string.gv_check_yes)) {
+                Log.i("GranularVolume", "quiet check: yes")
+                finish()
+            }, half().apply { marginEnd = dp(6) })
+            row.addView(outlined(getString(R.string.gv_check_no)) {
+                Log.i("GranularVolume", "quiet check: no")
+                Prefs.setQuietSymptomNow(this)
+                checkAnsweredNo = true
+                repair = Repair.ASKING
+                rerender()
+            }, half().apply { marginStart = dp(6) })
+            root.addView(row.topPad(18, fill = true))
+            return root.inScroller()
+        }
+        root.addView(text(getString(R.string.gv_fix_open), 19f, bold = true, colorRes = R.color.gv_text_primary))
+        if (ControlLive.running && ControlLive.onSymptom != null) addQuietRepair(root)
+        // The free build promises no mail route anywhere, so it gets none here either.
+        if (AccessState.of(this) != AccessState.FREE_BUILD) addWriteToUs(root, 10)
         return root.inScroller()
     }
 
@@ -444,6 +526,8 @@ class InfoSheetActivity : AppCompatActivity() {
     }
 
     private fun answer(symptom: QuietSymptom) {
+        // 1.8.3: a fault reported. The review card stays away for a while, fixed or not.
+        Prefs.setQuietSymptomNow(this)
         repair = if (ControlLive.onSymptom?.invoke(symptom) == true) Repair.CHANGED else Repair.EXHAUSTED
         rerender()
     }
@@ -624,10 +708,12 @@ class InfoSheetActivity : AppCompatActivity() {
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
-    private companion object {
-        const val URL_TERMS = "https://rzuss.github.io/granular-volume-privacy/terms-of-use.html"
-        const val URL_PRIVACY = "https://rzuss.github.io/granular-volume-privacy/"
+    companion object {
+        /** 1.8.3: asks for the one-time quiet check instead of the access sheet. */
+        const val EXTRA_QUIET_CHECK = "quiet_check"
+        private const val URL_TERMS = "https://rzuss.github.io/granular-volume-privacy/terms-of-use.html"
+        private const val URL_PRIVACY = "https://rzuss.github.io/granular-volume-privacy/"
         /** How long a sheet waits for its reader to come back from one of its links. */
-        const val LINK_RETURN_MS = 10 * 60_000L
+        private const val LINK_RETURN_MS = 10 * 60_000L
     }
 }
