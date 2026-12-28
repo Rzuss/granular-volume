@@ -29,7 +29,7 @@
   "author": {"@type": "Person", "name": "Rotem Zussman"},
   "publisher": {"@type": "Organization", "@id": "https://granularvolume.com/#org", "name": "Granular Volume", "url": "https://granularvolume.com/"},
   "datePublished": "2026-08-09",
-  "dateModified": "2026-12-04",
+  "dateModified": "2026-12-28",
   "mainEntityOfPage": "https://granularvolume.com/guide/volume-buttons-not-working-android.html"
 }
 </script>
@@ -47,7 +47,7 @@
     {"@type":"Question","name":"Does Android have a built-in on-screen volume control?","acceptedAnswer":{"@type":"Answer","text":"Yes. Settings, then Sound, has a media volume slider, and Settings, Accessibility, Accessibility Menu adds a floating button with volume up and down inside it. Both are free and built in. They take a few taps each time and cannot go below the device's minimum, which is where a dedicated dial helps."}},
     {"@type":"Question","name":"Will an on-screen control stop my volume buttons wearing out?","acceptedAnswer":{"@type":"Answer","text":"It reduces how often you press them, which is the main cause of wear on a key that is already getting stiff. It does not repair a button that has already failed, but moving everyday volume changes to the screen spares a marginal key the presses that wear it out."}},
     {"@type":"Question","name":"Why do my volume buttons change the Accessibility volume instead of media?","acceptedAnswer":{"@type":"Answer","text":"In January 2026 Google confirmed a bug on devices with Select to Speak turned on: the volume keys adjusted the Accessibility volume instead of media. Google's workaround is to turn off the Select to Speak shortcut in Settings, Accessibility. If you need the feature on, an on-screen control sets the media volume directly without a key press."}},
-    {"@type":"Question","name":"My tablet's volume button is not working. Does this work on a tablet?","acceptedAnswer":{"@type":"Answer","text":"Yes. The Settings slider, the Accessibility Menu and a floating dial all work the same way on Android tablets, including with the tablet in a stand or a case. Check the case first: a folio cover pressing on the rocker is a common cause on tablets. Amazon Fire tablets are the exception for the app, because they do not have Google Play."}},
+    {"@type":"Question","name":"My tablet's volume button is not working. Does this work on a tablet?","acceptedAnswer":{"@type":"Answer","text":"Yes. The Settings slider, the Accessibility Menu and a floating dial all work the same way on Android tablets, including with the tablet in a stand or a case. Check the case first: a folio cover pressing on the rocker is a common cause on tablets. Amazon Fire tablets are the exception for the app, because they do not have Google Play. Amazon's newer Alexa Tablets do have Google Play, but we have not tested the app on one yet."}},
     {"@type":"Question","name":"What can an on-screen volume control not do?","acceptedAnswer":{"@type":"Answer","text":"It cannot help before Android starts (recovery mode), with key combinations such as the screenshot shortcut, or with a key that is physically stuck pressed. Above the line the dial sets media volume, and call volume during a call, while ringtone, notification and alarm levels stay in Settings. The quiet steps below the line lower media, ringtones, notifications and alarms together; regular phone calls are not lowered."}},
     {"@type":"Question","name":"Does it need root, ADB, or a computer?","acceptedAnswer":{"@type":"Answer","text":"No. It uses Android's own audio APIs, needs a display-over-other-apps permission and standard audio permissions, and requires no root, no ADB, and no computer."}},
     {"@type":"Question","name":"Does it survive a restart?","acceptedAnswer":{"@type":"Answer","text":"Yes. If it was running when the device shut down it comes back by itself after the restart. If you stopped it deliberately it stays stopped. That matters when the dial is your only way to change the volume."}},
@@ -240,7 +240,7 @@
     <div class="icon"><img width="160" height="160" src="../img/icon-160.webp" alt="Quiet Dial icon"></div>
     <h1>Volume button broken or not working on Android?</h1>
     <p class="dek">Stuck, stiff, dead, or pressing itself, on a phone or a tablet. Start with two checks that cost nothing, because a good share of these keys are not broken at all. If yours really is, the volume can live on the screen instead.</p>
-    <p class="meta">Updated December 4, 2026 &middot; 9 min read</p>
+    <p class="meta">Updated December 28, 2026 &middot; 9 min read</p>
   </header>
 <main id="main" tabindex="-1">
 
@@ -316,7 +316,7 @@
     <p>Tablets bring their own versions of this problem. They are often older than the phone in the same house, handed down to a child, and the volume rocker is one of the first parts to go. They also spend a lot of time in a stand, a keyboard cover or a thick protective case, where the keys sit on an edge you cannot reach without picking the tablet up.</p>
     <p>Check the case first: a folio cover that presses on the rocker is a common cause on tablets, and it costs nothing to rule out. After that, everything on this page works the same way on an Android tablet. The Settings slider and the Accessibility Menu are in the same places, and a floating dial sits over the app you are watching or reading in, so the volume is one tap away while the tablet stays in its stand.</p>
     <figure class="shot"><img src="../img/tablet-dial-stand.webp" width="1280" height="800" loading="lazy" alt="Illustration of a tablet in a stand playing a cartoon, with the floating volume dial at the left edge of the screen"><figcaption>Illustration: with the tablet in a stand, the volume is set on screen.</figcaption></figure>
-    <p>If the tablet is also too loud at its lowest step, which happens on some models, that is the other half of what the dial does. The <a href="tablet-volume-too-loud-lowest-setting.html">tablet guide</a> covers it by brand. One exception: Amazon Fire tablets do not have Google Play, so this app is not available there.</p>
+    <p>If the tablet is also too loud at its lowest step, which happens on some models, that is the other half of what the dial does. The <a href="tablet-volume-too-loud-lowest-setting.html">tablet guide</a> covers it by brand. One exception: Amazon Fire tablets do not have Google Play, so this app is not available there. Amazon's newer Alexa Tablets (8, 11 and 12 Pro) do have it, but we have not tested the app on one yet.</p>
 
     <h2 id="builtin">Android's built-in on-screen volume controls</h2>
     <p>Before installing anything, know what the phone already gives you, because for some people that is enough.</p>
@@ -416,7 +416,7 @@
       <dt>Why do my volume buttons change the Accessibility volume instead of media?</dt>
       <dd>In January 2026 Google confirmed a bug on devices with Select to Speak turned on: the volume keys adjusted the Accessibility volume instead of media. Google's workaround is to turn off the Select to Speak shortcut in Settings, Accessibility. If you need the feature on, an on-screen control sets the media volume directly without a key press.</dd>
       <dt>My tablet's volume button is not working. Does this work on a tablet?</dt>
-      <dd>Yes. The Settings slider, the Accessibility Menu and a floating dial all work the same way on Android tablets, including with the tablet in a stand or a case. Check the case first: a folio cover pressing on the rocker is a common cause on tablets. Amazon Fire tablets are the exception for the app, because they do not have Google Play.</dd>
+      <dd>Yes. The Settings slider, the Accessibility Menu and a floating dial all work the same way on Android tablets, including with the tablet in a stand or a case. Check the case first: a folio cover pressing on the rocker is a common cause on tablets. Amazon Fire tablets are the exception for the app, because they do not have Google Play. Amazon's newer Alexa Tablets do have Google Play, but we have not tested the app on one yet.</dd>
       <dt>What can an on-screen volume control not do?</dt>
       <dd>It cannot help before Android starts (recovery mode), with key combinations such as the screenshot shortcut, or with a key that is physically stuck pressed. Above the line the dial sets media volume, and call volume during a call, while ringtone, notification and alarm levels stay in Settings. The quiet steps below the line lower media, ringtones, notifications and alarms together; regular phone calls are not lowered.</dd>
       <dt>Does it need root, ADB, or a computer?</dt>
