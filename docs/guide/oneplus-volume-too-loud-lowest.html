@@ -37,7 +37,7 @@
     "url": "https://granularvolume.com/"
   },
   "datePublished": "2026-10-23",
-  "dateModified": "2026-10-24",
+  "dateModified": "2026-12-30",
   "mainEntityOfPage": "https://granularvolume.com/guide/oneplus-volume-too-loud-lowest.html"
 }
 </script>
@@ -143,6 +143,12 @@
   article ul, article ol{margin:0 0 16px 22px;font-size:17px;color:#e3e5f7;}
   article li{margin-bottom:8px;}
   .lead-p{font-size:18px;color:var(--txt);}
+
+  figure.dialshot{margin:22px auto 26px;max-width:380px;}
+  figure.dialshot img{width:100%;height:auto;border-radius:18px;border:1px solid var(--line);display:block;}
+  figure.dialshot figcaption{color:var(--muted);font-size:14px;margin-top:8px;text-align:center;}
+  @media (max-width:640px){header.top{padding-top:22px;}header.top .icon{display:none;}header.top .crumb{margin-bottom:14px;}
+    header.top .meta{margin-top:12px;padding-bottom:16px;}article{padding-top:4px;}.quickfix{margin-top:14px;padding:20px 22px;}}
 
   .toc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 26px;margin:28px 0;}
   .toc div{font-weight:700;margin-bottom:10px;font-size:14px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;}
@@ -269,23 +275,30 @@
     <div class="crumb"><a href="../">Quiet Dial</a> / <a href="./">Guides</a></div>
     <div class="icon"><img width="160" height="160" src="../img/icon-160.webp" alt="Quiet Dial icon"></div>
     <h1>OnePlus too loud at the lowest volume?</h1>
-    <p class="dek">For OnePlus phones on OxygenOS: what the volume settings can and cannot do when the first step above mute is still too loud, the Bluetooth switch worth trying, and how to go below the minimum.</p>
-    <p class="meta">Updated October 24, 2026 · 5 min read</p>
+    <p class="dek">What the OxygenOS settings can and cannot do, and how to go below the first step.</p>
+    <p class="meta">Updated December 30, 2026 · 5 min read</p>
   </header>
 <main id="main" tabindex="-1">
 
   <article>
-    <p class="lead-p">A OnePlus phone at its lowest media step can still be too loud in earbuds at night, or for a lullaby in a baby's room. The volume slider goes from mute to that first step and no further. OxygenOS has a few settings around that floor that are worth knowing, and one way to go beneath it.</p>
-
     <div class="quickfix">
       <div class="kicker">Short answer</div>
-      <p>Make sure the volume keys change <strong>media</strong> volume, and for Bluetooth earbuds try <strong>Disable absolute volume</strong> in Developer options. Neither adds a level below the first step. <strong>Volume Control: Quiet Dial</strong> does: six quieter steps below your phone's minimum, across your apps at once.</p>
+      <p>OxygenOS has no level between mute and its first step. <strong>Volume Control: Quiet Dial</strong> adds six quieter steps below your phone's minimum, across your apps at once. No root.</p>
       <div class="cta">
         <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=granularvolume.com&amp;referrer=utm_source%3Dsite%26utm_medium%3Dcta%26utm_campaign%3Doneplus-volume-too-loud-lowest" data-goatcounter-click="play-cta-oneplus-volume-too-loud-lowest-top">Get it on Google Play</a>
         <a class="btn btn-ghost" href="#free">Free fixes first</a>
       </div>
-      <p class="setup-note">After you install, open it once and allow it to display over other apps. That is the entire setup. Everything is open for seven days; after that the dial needs one payment, once, inside the app. No subscription.</p>
+      <p class="setup-note">Results vary by device, so check yours during the seven free days. After you install, open it once and allow it to display over other apps. Everything is open for seven days; after that the dial needs one payment, once, inside the app. No subscription.</p>
     </div>
+
+    <figure class="dialshot">
+      <img src="../img/dial-labeled.webp" width="1000" height="1080" alt="The Quiet Dial on an Android phone, set to -20 dB: the phone's own volume steps above an orange line that marks its minimum, and six quieter steps below the line">
+      <figcaption>The dial on an Android phone, four quiet steps below the minimum.</figcaption>
+    </figure>
+
+    <p class="lead-p">A OnePlus phone at its lowest media step can still be too loud in earbuds at night, or for a lullaby in a baby's room. The volume slider goes from mute to that first step and no further. OxygenOS has a few settings around that floor that are worth knowing, and one way to go beneath it.</p>
+
+    <p>Worth trying first: make sure the volume keys change <strong>media</strong> volume, and for Bluetooth earbuds try <strong>Disable absolute volume</strong> in Developer options. Neither adds a level below the first step.</p>
 
     <div class="toc">
       <div>On this page</div>

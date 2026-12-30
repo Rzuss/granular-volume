@@ -29,7 +29,7 @@
   "author": {"@type": "Person", "name": "Rotem Zussman"},
   "publisher": {"@type": "Organization", "@id": "https://granularvolume.com/#org", "name": "Granular Volume", "url": "https://granularvolume.com/"},
   "datePublished": "2026-07-22",
-  "dateModified": "2026-11-06",
+  "dateModified": "2026-12-30",
   "mainEntityOfPage": "https://granularvolume.com/guide/bluetooth-earbuds-volume-too-loud-lowest.html"
 }
 </script>
@@ -105,6 +105,12 @@
   article ul, article ol{margin:0 0 16px 22px;font-size:17px;color:#e3e5f7;}
   article li{margin-bottom:8px;}
   .lead-p{font-size:18px;color:var(--txt);}
+
+  figure.dialshot{margin:22px auto 26px;max-width:380px;}
+  figure.dialshot img{width:100%;height:auto;border-radius:18px;border:1px solid var(--line);display:block;}
+  figure.dialshot figcaption{color:var(--muted);font-size:14px;margin-top:8px;text-align:center;}
+  @media (max-width:640px){header.top{padding-top:22px;}header.top .icon{display:none;}header.top .crumb{margin-bottom:14px;}
+    header.top .meta{margin-top:12px;padding-bottom:16px;}article{padding-top:4px;}.quickfix{margin-top:14px;padding:20px 22px;}}
 
   .toc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 26px;margin:28px 0;}
   .toc div{font-weight:700;margin-bottom:10px;font-size:14px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;}
@@ -231,23 +237,30 @@
     <div class="crumb"><a href="../">Quiet Dial</a> / <a href="./">Guides</a></div>
     <div class="icon"><img width="160" height="160" src="../img/icon-160.webp" alt="Quiet Dial icon"></div>
     <h1>Headphones or earbuds too loud on the lowest setting?</h1>
-    <p class="dek">Why one Bluetooth step is such a big jump, why disabling Absolute Volume only half-helps, and the method that adds real steps below the lowest and is not tied to one earbud brand. No root.</p>
-    <p class="meta">Updated November 2, 2026 · 8 min read</p>
+    <p class="dek">Why the last Bluetooth step is still loud, and how to add quieter steps below it.</p>
+    <p class="meta">Updated December 30, 2026 · 8 min read</p>
   </header>
 <main id="main" tabindex="-1">
 
   <article>
-    <p class="lead-p">Your earbuds, earphones or headphones are too loud on the lowest setting: you turn the media volume all the way down, and the last step before mute is still too loud in your ears, or the jump between two steps is so big that one is too quiet and the next is too loud. It is one of the most common complaints about wireless earbuds on Android, across every brand, and it has a specific cause and a real fix.</p>
-
     <div class="quickfix">
       <div class="kicker">Short answer</div>
-      <p>Android's lowest Bluetooth step is a fixed fraction of full output, so on sensitive earbuds it can still be too loud. Turning off Absolute Volume makes the steps finer but does not lower that floor. <strong>Volume Control: Quiet Dial</strong> adds six quieter steps below it by lowering Android's own output before it reaches the earbuds, whatever the brand, and it applies to wired headphones too. On a small number of phone and headphone pairs the quiet steps have no effect over Bluetooth, so check yours during the seven free days. No root, set up in a minute.</p>
+      <p>Android's lowest step is a fixed fraction of full output. <strong>Volume Control: Quiet Dial</strong> adds six quieter steps below it, for wireless and wired headphones. No root.</p>
       <div class="cta">
         <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=granularvolume.com&amp;referrer=utm_source%3Dsite%26utm_medium%3Dcta%26utm_campaign%3Dbluetooth-earbuds-volume-too-loud-lowest" data-goatcounter-click="play-cta-bluetooth-earbuds-volume-too-loud-lowest-top">Get it on Google Play</a>
         <a class="btn btn-ghost" href="#fix">Why this works, others don't</a>
       </div>
-      <p class="setup-note">After you install, open it once and allow it to display over other apps. That is the entire setup. Everything is open for seven days; after that the dial needs one payment, once, inside the app. No subscription.</p>
+      <p class="setup-note">On a small number of phone and headphone pairs the quiet steps have no effect over Bluetooth, so check yours during the seven free days. After you install, open it once and allow it to display over other apps. Everything is open for seven days; after that the dial needs one payment, once, inside the app. No subscription.</p>
     </div>
+
+    <figure class="dialshot">
+      <img src="../img/dial-labeled.webp" width="1000" height="1080" alt="The Quiet Dial on an Android phone, set to -20 dB: the phone's own volume steps above an orange line that marks its minimum, and six quieter steps below the line">
+      <figcaption>The dial on an Android phone, four quiet steps below the minimum.</figcaption>
+    </figure>
+
+    <p class="lead-p">Your earbuds, earphones or headphones are too loud on the lowest setting: you turn the media volume all the way down, and the last step before mute is still too loud in your ears, or the jump between two steps is so big that one is too quiet and the next is too loud. It is one of the most common complaints about wireless earbuds on Android, across every brand, and it has a specific cause and a real fix.</p>
+
+    <p>Turning off Absolute Volume makes the Bluetooth steps finer but does not lower that floor. Quiet Dial lowers Android's own output before it reaches the earbuds, whatever the brand.</p>
 
     <div class="toc">
       <div>On this page</div>

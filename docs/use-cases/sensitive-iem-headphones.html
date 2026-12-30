@@ -29,7 +29,7 @@
   "author": {"@type": "Person", "name": "Rotem Zussman"},
   "publisher": {"@type": "Organization", "@id": "https://granularvolume.com/#org", "name": "Granular Volume", "url": "https://granularvolume.com/"},
   "datePublished": "2026-07-14",
-  "dateModified": "2026-11-30",
+  "dateModified": "2026-12-30",
   "mainEntityOfPage": "https://granularvolume.com/use-cases/sensitive-iem-headphones.html"
 }
 </script>
@@ -192,6 +192,11 @@
   /*GV-POLISH-TM*/
   .gv-tm{display:block;max-width:640px;margin:14px auto 0;font-size:12.5px;line-height:1.5;color:var(--muted,#9aa3c7);}
 /*GV-POLISH-TM-END*/
+  figure.dialshot{margin:22px auto 26px;max-width:380px;}
+  figure.dialshot img{width:100%;height:auto;border-radius:18px;border:1px solid var(--line);display:block;}
+  figure.dialshot figcaption{color:var(--muted);font-size:14px;margin-top:8px;text-align:center;}
+  @media (max-width:640px){header.top{padding-top:22px;}header.top .icon{display:none;}header.top .crumb{margin-bottom:14px;}
+    header.top .meta{margin-top:12px;padding-bottom:16px;}article{padding-top:4px;}.quickfix{margin-top:14px;padding:20px 22px;}}
 </style>
 <script src="/src.js"></script>
 <script data-goatcounter="https://granularvolume.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -238,25 +243,30 @@
     <div class="crumb"><a href="../">Quiet Dial</a> / <a href="../guide/#use-cases">Use cases</a></div>
     <div class="icon"><img width="160" height="160" src="../img/icon-160.webp" alt="Quiet Dial icon"></div>
     <h1>IEMs too loud at the lowest volume? A quieter floor for sensitive ears</h1>
-    <p class="dek">A phone's minimum volume step is set for average headphones. In-ear monitors and bone conduction headphones aren't average, and that gap is exactly why the lowest setting still feels too loud.</p>
-    <p class="meta">Updated November 30, 2026 · 6 min read</p>
+    <p class="dek">A phone's lowest step is set for average headphones. In-ear monitors and bone conduction headphones are not average.</p>
+    <p class="meta">Updated December 30, 2026 · 6 min read</p>
   </header>
 <main id="main" tabindex="-1">
 
   <article>
-    <p class="lead-p">In-ear monitors are usually far more sensitive than the earbuds or headphones a phone's volume curve was tuned around, often specified in decibels of output per milliwatt of input rather than the rougher "loud/quiet" range typical consumer earbuds are designed for. Bone conduction headphones have a different problem: at low volumes the vibration itself can feel uncomfortable in a way that's separate from perceived loudness. Both end up in the same place: the phone's lowest non-mute step is genuinely too much.</p>
-
-    <p>This isn't a flaw specific to your headphones. Android's volume steps are calibrated against the device's own maximum output level, not against whatever is actually plugged in. The lowest step is a fixed fraction of that maximum, and no amount of headphone sensitivity is factored into where that floor sits.</p>
-
     <div class="quickfix">
       <div class="kicker">The actual fix</div>
-      <p><strong>Volume Control: Quiet Dial</strong> adds real volume steps below the hardware minimum, applied to Android's own output before it reaches your headphones. It works on the phone speaker and over Bluetooth on the phones we have tested; a 3.5 mm jack should behave the same, and USB-C adapters and DACs are not verified, so check yours during the seven free days.</p>
+      <p><strong>Volume Control: Quiet Dial</strong> adds six quieter steps below your phone's minimum, applied to Android's own output before it reaches your headphones. No root.</p>
       <div class="cta">
         <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=granularvolume.com&amp;referrer=utm_source%3Dsite%26utm_medium%3Dcta%26utm_campaign%3Dsensitive-iem-headphones" data-goatcounter-click="play-cta-sensitive-iem-headphones-top">Get it on Google Play</a>
         <a class="btn btn-ghost" href="../guide/lower-android-volume-below-minimum.html">See every method, ranked</a>
       </div>
-      <p class="setup-note">After you install, open it once and allow it to display over other apps. That is the entire setup. Everything is open for seven days; after that the dial needs one payment, once, inside the app. No subscription.</p>
+      <p class="setup-note">It works on the phone speaker and over Bluetooth on the phones we have tested; a 3.5 mm jack should behave the same, and USB-C adapters and DACs are not verified, so check yours during the seven free days. After you install, open it once and allow it to display over other apps. Everything is open for seven days; after that the dial needs one payment, once, inside the app. No subscription.</p>
     </div>
+
+    <figure class="dialshot">
+      <img src="../img/dial-labeled.webp" width="1000" height="1080" alt="The Quiet Dial on an Android phone, set to -20 dB: the phone's own volume steps above an orange line that marks its minimum, and six quieter steps below the line">
+      <figcaption>The dial on an Android phone, four quiet steps below the minimum.</figcaption>
+    </figure>
+
+    <p class="lead-p">In-ear monitors are usually far more sensitive than the earbuds or headphones a phone's volume curve was tuned around, often specified in decibels of output per milliwatt of input rather than the rougher "loud/quiet" range typical consumer earbuds are designed for. Bone conduction headphones have a different problem: at low volumes the vibration itself can feel uncomfortable in a way that's separate from perceived loudness. Both end up in the same place: the phone's lowest non-mute step is genuinely too much.</p>
+
+    <p>This isn't a flaw specific to your headphones. Android's volume steps are calibrated against the device's own maximum output level, not against whatever is actually plugged in. The lowest step is a fixed fraction of that maximum, and no amount of headphone sensitivity is factored into where that floor sits.</p>
 
     <h2>Why "more precise" volume apps don't solve this</h2>
     <p>The most common suggestion for this problem is an app that adds more volume steps: a hundred clicks instead of fifteen. That does two things: it smooths the transitions, and it lowers the first step a little, because Android places each step on a fixed loudness curve according to its position in the range. On one configuration we measured, going from 15 steps to 100 bought about 5 dB. Then it stops, because the curve has a fixed bottom that no step count passes. On drivers sensitive enough that the stock first step is already too loud, a few dB often is not the gap you need to close.</p>
